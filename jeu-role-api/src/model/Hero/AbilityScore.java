@@ -1,4 +1,4 @@
-package model;
+package model.Hero;
 
 
 public record AbilityScore(int score){

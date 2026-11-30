@@ -4,7 +4,7 @@ import model.Combat.Combat;
 import model.Combat.CombatResult;
 import model.Combat.Fighter;
 import model.Combat.CreatureWithExperience;
-import model.Hero;
+import model.Hero.Hero;
 
 import java.util.List;
 

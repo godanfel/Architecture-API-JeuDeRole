@@ -1,4 +1,4 @@
-package model;
+package model.Resources;
 
 public final class Health {
 

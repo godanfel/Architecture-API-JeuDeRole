@@ -1,7 +1,7 @@
-package model;
+package model.Dice;
 
 //ici on peut prevoir les resultats des roles des des qu'on veut tirer
-public class FixedDiceRoller implements DiceRoller{
+public class FixedDiceRoller implements DiceRoller {
     
     private final int valeurFixee;
 

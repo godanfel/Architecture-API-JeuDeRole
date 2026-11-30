@@ -1,4 +1,6 @@
-package model;
+package model.Hero;
+
+import model.Exceptions.ExperienceInvalidException;
 
 public record Experience(int value) {
     public Experience {

@@ -1,4 +1,8 @@
-package model;
+package model.Hero;
+
+import model.Inventory.*;
+import model.Resources.Health;
+import model.Resources.MagicPoints;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -133,6 +137,16 @@ public class Hero {
         }
         equippedArmour = armour;
 
+    }
+
+    public void gain(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException(
+                    "Le gain d'expérience ne peut pas être négatif."
+            );
+        }
+
+        this.xp = this.xp.add(amount);
     }
 
     public Set<ArmourCategory> getAllowedArmourCategories() {

@@ -1,4 +1,6 @@
-package model;
+package model.Hero;
+
+import model.Exceptions.LevelInvalidException;
 
 public record Level(int value) {
 

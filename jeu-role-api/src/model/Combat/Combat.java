@@ -8,11 +8,8 @@ public class Combat {
 
     private final List<Fighter> heroes;
     private final List<Fighter> creatures;
-
     private final List<Fighter> initiativeOrder;
-
     private final DiceRoller dice;
-
     private CombatResult result;
     private int currentRound;
     private int currentTurnIndex;
@@ -41,19 +38,15 @@ public class Combat {
     }
 
     public void start() {
-
         initiativeOrder.clear();
-
         initiativeOrder.addAll(heroes);
         initiativeOrder.addAll(creatures);
+            initiativeOrder.sort(
+                    Comparator.comparingInt((Fighter participant) ->
+                            dice.roll(20) + participant.initiativeBonus()
+                    ).reversed()
+            );
 
-        initiativeOrder.sort(
-                Comparator.comparingInt(
-                        participant ->
-                                dice.roll(20)
-                                + participant.initiativeBonus()
-                ).reversed()
-        );
     }
 
     public Fighter currentParticipant() {

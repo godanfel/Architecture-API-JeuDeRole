@@ -1,4 +1,7 @@
-package model;
+package model.Inventory;
+
+import model.Dice.DiceRoller;
+import model.Hero.Hero;
 
 public class Potion implements Item {
 

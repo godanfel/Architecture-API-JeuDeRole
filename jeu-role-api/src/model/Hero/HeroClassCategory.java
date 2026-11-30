@@ -1,10 +1,13 @@
-package model;
+package model.Hero;
+
+import model.Inventory.ArmourCategory;
+import model.Inventory.WeaponCategory;
 
 import java.util.Set;
 
 public enum HeroClassCategory implements HeroClass {
 
-    GUERRIER("Guerrier",12, 0,WeaponCategory.EPEE_LONGUE,ArmourCategory.ARMURE_DE_MAILLES,Set.of(WeaponCategory.EPEE_LONGUE, WeaponCategory.HACHE, WeaponCategory.MASSE,WeaponCategory.DAGUE, WeaponCategory.BATON), Set.of(ArmourCategory.SANS_ARMURE, ArmourCategory.ARMURE_DE_CUIR, ArmourCategory.ARMURE_DE_MAILLES)),
+    GUERRIER("Guerrier",12, 0, WeaponCategory.EPEE_LONGUE, ArmourCategory.ARMURE_DE_MAILLES,Set.of(WeaponCategory.EPEE_LONGUE, WeaponCategory.HACHE, WeaponCategory.MASSE,WeaponCategory.DAGUE, WeaponCategory.BATON), Set.of(ArmourCategory.SANS_ARMURE, ArmourCategory.ARMURE_DE_CUIR, ArmourCategory.ARMURE_DE_MAILLES)),
     RODEUR("Rôdeur", 10, 0, WeaponCategory.ARC, ArmourCategory.ARMURE_DE_CUIR, Set.of(WeaponCategory.ARC,WeaponCategory.DAGUE, WeaponCategory.EPEE_LONGUE), Set.of(ArmourCategory.SANS_ARMURE,ArmourCategory.ARMURE_DE_CUIR)),
     MAGE("Mage",  6, 10, WeaponCategory.BATON, ArmourCategory.SANS_ARMURE, Set.of(WeaponCategory.BATON, WeaponCategory.DAGUE), Set.of(ArmourCategory.SANS_ARMURE)),
     CLERC("Clerc", 10, 8, WeaponCategory.MASSE, ArmourCategory.ARMURE_DE_MAILLES, Set.of(WeaponCategory.MASSE, WeaponCategory.BATON), Set.of(ArmourCategory.SANS_ARMURE, ArmourCategory.ARMURE_DE_CUIR, ArmourCategory.ARMURE_DE_MAILLES));

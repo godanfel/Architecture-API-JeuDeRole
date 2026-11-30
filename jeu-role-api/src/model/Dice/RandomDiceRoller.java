@@ -1,8 +1,8 @@
-package model;
+package model.Dice;
 
 import java.util.Random;
 
-public class RandomDiceRoller implements DiceRoller{
+public class RandomDiceRoller implements DiceRoller {
 
     private final Random random = new Random();
     @Override

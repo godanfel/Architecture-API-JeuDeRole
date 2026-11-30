@@ -1,4 +1,4 @@
-package model;
+package model.Hero;
 
 import java.util.Objects;
 

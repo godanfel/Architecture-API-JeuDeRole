@@ -1,4 +1,7 @@
-package model;
+package model.Hero;
+
+import model.Inventory.ArmourCategory;
+import model.Inventory.WeaponCategory;
 
 import java.util.Set;
 

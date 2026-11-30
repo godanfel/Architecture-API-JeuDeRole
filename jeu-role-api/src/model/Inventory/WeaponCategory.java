@@ -1,8 +1,11 @@
-package model;//la raison de faire WeaponCategory un enum est pour facilement classifier des armes
+package model.Inventory;//la raison de faire WeaponCategory un enum est pour facilement classifier des armes
 //on a pas seulements les armes, mais aussi comment elles agissent avec les des et les caracteristiques
 //
 
-public enum WeaponCategory implements Item{
+import model.Hero.Hero;
+import model.Hero.HeroCaracteristic;
+
+public enum WeaponCategory implements Item {
     EPEE_LONGUE(8, 1, HeroCaracteristic.FORCE),
     MASSE(6,1, HeroCaracteristic.FORCE),
     HACHE(10,1, HeroCaracteristic.FORCE),

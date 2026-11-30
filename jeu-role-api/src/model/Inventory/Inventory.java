@@ -1,4 +1,6 @@
-package model;
+package model.Inventory;
+
+import model.Hero.Hero;
 
 import java.util.ArrayList;
 import java.util.Collections;

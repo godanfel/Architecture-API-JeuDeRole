@@ -1,6 +1,8 @@
-package model;
+package model.Inventory;
 
-public enum ArmourCategory implements Item{
+import model.Hero.Hero;
+
+public enum ArmourCategory implements Item {
     SANS_ARMURE(10, true),
     ARMURE_DE_CUIR(11, true),
     ARMURE_DE_MAILLES(16, false);
