@@ -14,12 +14,19 @@ public final class HeroFixture {
     private static final int SOME_CHARACTERISTIC = 10;
 
     public static Hero aHero() {
+        return new Hero(aName(), Species.HUMAIN, HeroClassCategory.GUERRIER, someCharacteristics());
+    }
+
+    public static HeroName aName() {
+        return new HeroName(SOME_NAME);
+    }
+
+    public static Map<HeroCaracteristic, Integer> someCharacteristics() {
         Map<HeroCaracteristic, Integer> characteristics = new EnumMap<>(HeroCaracteristic.class);
         for (HeroCaracteristic characteristic : HeroCaracteristic.values()) {
             characteristics.put(characteristic, SOME_CHARACTERISTIC);
         }
-        return new Hero(new HeroName(SOME_NAME), Species.HUMAIN,
-                HeroClassCategory.GUERRIER, characteristics);
+        return characteristics;
     }
 
     private HeroFixture() {
