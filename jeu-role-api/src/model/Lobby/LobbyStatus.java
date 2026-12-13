@@ -1,4 +1,3 @@
-
 package model.Lobby;
 
 public enum LobbyStatus {

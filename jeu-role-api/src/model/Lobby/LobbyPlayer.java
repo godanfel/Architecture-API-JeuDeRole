@@ -1,4 +1,3 @@
-
 package model.Lobby;
 
 public class LobbyPlayer {
