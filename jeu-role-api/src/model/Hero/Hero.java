@@ -1,5 +1,9 @@
 package model.Hero;
 
+import model.Combat.Ability;
+import model.Combat.Fighter;
+import model.Combat.SpellCaster;
+import model.Combat.Weapon;
 import model.Inventory.*;
 import model.Resources.Health;
 import model.Resources.MagicPoints;
@@ -9,7 +13,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class Hero {
+public class Hero implements Fighter, SpellCaster {
+    private static final int PROFICIENCY_BONUS = 2;
+    private static final int DEFENSE_BONUS = 2;
+
     private HeroName name;
     private Species species;
     private HeroClass heroClass;
@@ -32,6 +39,8 @@ public class Hero {
 
 
     private Inventory inventory;
+
+    private int defenseBonus;
 
     public Hero(HeroName name, Species species, HeroClass heroClass, Map<HeroCaracteristic, Integer> rawCharacteristics){
         this.name = name;
@@ -163,6 +172,87 @@ public class Hero {
 
     public void heal(int amount){
         hp.heal(amount);
+    }
+
+    // ---- Fighter : ce que le combat demande à un héros (§10 et §11) ----
+
+    @Override
+    public String name() {
+        return name.value();
+    }
+
+    @Override
+    public int currentHealth() {
+        return hp.getCurrentHp();
+    }
+
+    /** Classe d'armure : armure portée, bonus de Dextérité si l'armure le permet, bonus de défense. */
+    @Override
+    public int armorClass() {
+        int armorClass = equippedArmour.getArmourClass();
+        if (equippedArmour.hasDexterityBonus()) {
+            armorClass += abilityModifier(Ability.DEXTERITE);
+        }
+        return armorClass + defenseBonus;
+    }
+
+    /** Initiative : modificateur de Dextérité (le d20 est lancé par le combat). */
+    @Override
+    public int initiativeBonus() {
+        return abilityModifier(Ability.DEXTERITE);
+    }
+
+    /** Bonus d'attaque : modificateur de la caractéristique de l'arme équipée plus bonus de maîtrise. */
+    @Override
+    public int attackBonus() {
+        return abilityModifier(combatWeapon().ability()) + PROFICIENCY_BONUS;
+    }
+
+    /** À 0 PV, le héros est hors combat et ne peut plus agir (§6). */
+    @Override
+    public boolean isOutOfCombat() {
+        return hp.isOutOfCombat();
+    }
+
+    @Override
+    public void takeDamage(int damage) {
+        hp.takeDamage(damage);
+    }
+
+    @Override
+    public int abilityModifier(Ability ability) {
+        return characteristics.get(HeroCaracteristic.valueOf(ability.name())).getModifier();
+    }
+
+    /** Se défendre : +2 CA jusqu'au début du prochain tour (§11). */
+    @Override
+    public void defend() {
+        defenseBonus = DEFENSE_BONUS;
+    }
+
+    @Override
+    public void removeDefenseBonus() {
+        defenseBonus = 0;
+    }
+
+    // ---- SpellCaster ----
+
+    /** Dépense de la magie ; refuse si le héros n'en a pas assez (§6). */
+    @Override
+    public void spendMagic(int amount) {
+        magicPoints.spend(amount);
+    }
+
+    /** L'arme équipée, vue par le moteur de combat. */
+    public Weapon combatWeapon() {
+        return switch (equippedWeapon) {
+            case EPEE_LONGUE -> Weapon.LONG_SWORD;
+            case HACHE -> Weapon.AXE;
+            case MASSE -> Weapon.MACE;
+            case DAGUE -> Weapon.DAGGER;
+            case ARC -> Weapon.BOW;
+            case BATON -> Weapon.STAFF;
+        };
     }
 
 }
