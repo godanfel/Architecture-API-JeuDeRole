@@ -28,6 +28,7 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | POST | `/lobbies/{lobbyId}/game` | | Lance la partie |
 | GET | `/games/{gameId}` | | État de la partie et du groupe |
 | GET | `/games/{gameId}/encounters` | | Rencontres disponibles |
+| GET | `/games/{gameId}/log` | | Journal des événements de la partie (lecture seule) |
 | POST | `/games/{gameId}/combat` | `{"encounter": "Patrouille gobeline"}` | Commence une rencontre |
 | GET | `/games/{gameId}/combat` | | Combat en cours ou dernier combat |
 | POST | `/games/{gameId}/combat/attack` | `{"hero", "target"}` | Le héros attaque une créature |
@@ -74,4 +75,4 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type:
 
 ## Pas encore disponible
 
-Potion et changement d'arme en combat, sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses, repos et journal des événements.
+Potion et changement d'arme en combat, sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.

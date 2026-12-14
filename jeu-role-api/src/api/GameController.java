@@ -6,6 +6,7 @@ import api.dto.Responses.AttackView;
 import api.dto.Responses.CombatView;
 import api.dto.Responses.CreatureTurnView;
 import api.dto.Responses.EncounterView;
+import api.dto.Responses.EventLogView;
 import api.dto.Responses.GameView;
 import application.GameService;
 import java.util.List;
@@ -40,6 +41,12 @@ public class GameController {
     @GetMapping
     public GameView get(@PathVariable("gameId") String gameId) {
         return GameView.of(games.getGame(gameId));
+    }
+
+    /** Journal des événements de la partie, du plus ancien au plus récent (§16). */
+    @GetMapping("/log")
+    public EventLogView log(@PathVariable("gameId") String gameId) {
+        return EventLogView.of(games.getGame(gameId));
     }
 
     @GetMapping("/encounters")

@@ -151,6 +151,13 @@ public final class Responses {
                              CombatView combat, String gameStatus) {
     }
 
+    /** Journal des événements d'une partie (§16), du plus ancien au plus récent. */
+    public record EventLogView(List<String> events) {
+        public static EventLogView of(Game game) {
+            return new EventLogView(List.copyOf(game.eventLog()));
+        }
+    }
+
     public record ErrorView(String error, String message) {
     }
 
