@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import model.Bestiary.Creature;
 import model.Combat.AttackResult;
 import model.Combat.AttackService;
@@ -34,6 +35,7 @@ public final class Game {
     private final List<Hero> party;
     private final EncounterBoard encounters;
     private final ExperienceDistributor experienceDistributor = new ExperienceDistributor();
+    private final EventLog eventLog = new EventLog();
 
     private GameStatus status = GameStatus.IN_PROGRESS;
     /** Dernier combat lancé ; son résultat est conservé après sa fin (§15). */
@@ -80,6 +82,8 @@ public final class Game {
         currentCombat = combat;
         currentEncounterName = encounterName;
         mainActionUsed = false;
+        eventLog.add("Le combat commence : " + encounterName + ".");
+        eventLog.add("Ordre d'initiative : " + initiativeSummary(combat) + ".");
         playCreatureTurns(dice);
         return combat;
     }
@@ -93,6 +97,8 @@ public final class Game {
 
         AttackResult result = new AttackService(dice).attack(hero, target, hero.combatWeapon());
         mainActionUsed = true;
+        eventLog.add(hero.name() + " attaque " + target.name() + " avec " + label(hero.getEquippedWeapon()) + ".");
+        logAttackOutcome(hero.name(), target, result);
         resolveCombatIfOver();
         return result;
     }
@@ -107,6 +113,9 @@ public final class Game {
 
         int damage = new SpellService(dice).castDamageSpell(spell, hero, targets);
         mainActionUsed = true;
+        eventLog.add(hero.name() + " lance " + spellLabel(spell) + " (" + damage + " dégâts au total).");
+        targets.stream().filter(Fighter::isOutOfCombat)
+                .forEach(target -> eventLog.add(target.name() + " est hors combat."));
         resolveCombatIfOver();
         return damage;
     }
@@ -116,6 +125,7 @@ public final class Game {
         Hero hero = heroWithMainAction(heroName);
         hero.defend();
         mainActionUsed = true;
+        eventLog.add(hero.name() + " se défend (+2 CA).");
     }
 
     /**
@@ -125,7 +135,8 @@ public final class Game {
      * @return ce que les créatures ont fait
      */
     public List<CreatureTurn> endTurn(String heroName, DiceRoller dice) {
-        activeHero(heroName);
+        Hero hero = activeHero(heroName);
+        eventLog.add(hero.name() + " termine son tour.");
         nextParticipant();
         return playCreatureTurns(dice);
     }
@@ -138,6 +149,8 @@ public final class Game {
             Fighter target = creature.behavior().chooseTarget(currentCombat.heroes(), dice);
             AttackResult result = attacks.attackAsCreature(creature, target);
             turns.add(new CreatureTurn(creature.name(), target.name(), result));
+            eventLog.add(creature.name() + " attaque " + target.name() + ".");
+            logAttackOutcome(creature.name(), target, result);
 
             resolveCombatIfOver();
             if (hasActiveCombat()) {
@@ -196,9 +209,47 @@ public final class Game {
         if (combat.result() == CombatResult.HEROES_VICTORY) {
             encounters.markWon(currentEncounterName);
             experienceDistributor.distribute(combat);
+            eventLog.add("Les héros remportent la rencontre.");
         } else if (combat.result() == CombatResult.CREATURES_VICTORY) {
             status = GameStatus.OVER;
+            eventLog.add("Les créatures remportent le combat. La partie est terminée.");
         }
+    }
+
+    /** Le journal des événements de la partie (§16), en lecture seule. */
+    public List<String> eventLog() {
+        return eventLog.entries();
+    }
+
+    private void logAttackOutcome(String attackerName, Fighter target, AttackResult result) {
+        eventLog.add(attackerName + " obtient " + result.attackRoll()
+                + " contre une CA de " + result.armorClass() + ".");
+        if (!result.hit()) {
+            eventLog.add("L'attaque rate.");
+            return;
+        }
+        eventLog.add(result.critical() ? "Coup critique ! L'attaque touche." : "L'attaque touche.");
+        eventLog.add(target.name() + " subit " + result.damage() + " dégâts.");
+        if (target.isOutOfCombat()) {
+            eventLog.add(target.name() + " est hors combat.");
+        }
+    }
+
+    private static String initiativeSummary(Combat combat) {
+        return combat.initiativeOrder().stream().map(Fighter::name).collect(Collectors.joining(", "));
+    }
+
+    private static String label(Enum<?> value) {
+        return value.name().toLowerCase().replace('_', ' ');
+    }
+
+    private static String spellLabel(Spell spell) {
+        return switch (spell) {
+            case MAGIC_MISSILE -> "Projectile magique";
+            case FIREBALL -> "Boule de feu";
+            case HEAL -> "Soin";
+            case BLESSING -> "Bénédiction";
+        };
     }
 
     /** @throws ActiveCombatException si aucun combat n'est en cours */
