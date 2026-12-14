@@ -5,15 +5,21 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import model.Bestiary.Creature;
+import model.Combat.AttackResult;
+import model.Combat.AttackService;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
 import model.Combat.Fighter;
+import model.Combat.Spell;
+import model.Combat.SpellService;
 import model.Dice.DiceRoller;
 import model.Encounter.EncounterBoard;
 import model.Encounter.EncounterDefinition;
 import model.Exceptions.ActiveCombatException;
 import model.Exceptions.GameInvalidException;
 import model.Exceptions.GameOverException;
+import model.Exceptions.NoValidTargetException;
+import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
 import model.Progression.ExperienceDistributor;
 
@@ -33,6 +39,8 @@ public final class Game {
     /** Dernier combat lancé ; son résultat est conservé après sa fin (§15). */
     private Combat currentCombat;
     private String currentEncounterName;
+    /** Vrai quand le participant actif a déjà utilisé son action principale ce tour-ci (§10). */
+    private boolean mainActionUsed;
 
     public Game(String lobbyId, List<Hero> party, EncounterBoard encounters) {
         if (party == null || party.isEmpty()) {
@@ -71,7 +79,109 @@ public final class Game {
 
         currentCombat = combat;
         currentEncounterName = encounterName;
+        mainActionUsed = false;
+        playCreatureTurns(dice);
         return combat;
+    }
+
+    // ---- Actions des héros (§10, §11, §18) ----
+
+    /** Le héros actif attaque une créature avec son arme équipée. */
+    public AttackResult attack(String heroName, String targetName, DiceRoller dice) {
+        Hero hero = heroWithMainAction(heroName);
+        Fighter target = activeCreature(targetName);
+
+        AttackResult result = new AttackService(dice).attack(hero, target, hero.combatWeapon());
+        mainActionUsed = true;
+        resolveCombatIfOver();
+        return result;
+    }
+
+    /** Le héros actif lance un sort de dégâts sur une ou plusieurs créatures ; renvoie les dégâts totaux. */
+    public int castDamageSpell(String heroName, Spell spell, List<String> targetNames, DiceRoller dice) {
+        Hero hero = heroWithMainAction(heroName);
+        if (targetNames == null || targetNames.isEmpty()) {
+            throw new NoValidTargetException("Le sort doit avoir au moins une cible.");
+        }
+        List<Fighter> targets = targetNames.stream().map(this::activeCreature).toList();
+
+        int damage = new SpellService(dice).castDamageSpell(spell, hero, targets);
+        mainActionUsed = true;
+        resolveCombatIfOver();
+        return damage;
+    }
+
+    /** Le héros actif se défend : +2 CA jusqu'au début de son prochain tour (§11). */
+    public void defend(String heroName) {
+        Hero hero = heroWithMainAction(heroName);
+        hero.defend();
+        mainActionUsed = true;
+    }
+
+    /**
+     * Le héros actif termine son tour. Les créatures qui suivent dans l'ordre d'initiative
+     * jouent automatiquement jusqu'au prochain héros ou jusqu'à la fin du combat.
+     *
+     * @return ce que les créatures ont fait
+     */
+    public List<CreatureTurn> endTurn(String heroName, DiceRoller dice) {
+        activeHero(heroName);
+        nextParticipant();
+        return playCreatureTurns(dice);
+    }
+
+    private List<CreatureTurn> playCreatureTurns(DiceRoller dice) {
+        List<CreatureTurn> turns = new ArrayList<>();
+        AttackService attacks = new AttackService(dice);
+
+        while (hasActiveCombat() && currentCombat.currentParticipant() instanceof Creature creature) {
+            Fighter target = creature.behavior().chooseTarget(currentCombat.heroes(), dice);
+            AttackResult result = attacks.attackAsCreature(creature, target);
+            turns.add(new CreatureTurn(creature.name(), target.name(), result));
+
+            resolveCombatIfOver();
+            if (hasActiveCombat()) {
+                nextParticipant();
+            }
+        }
+        return turns;
+    }
+
+    private void nextParticipant() {
+        currentCombat.endTurn();
+        mainActionUsed = false;
+        // La défense dure jusqu'au début du prochain tour du participant (§11).
+        currentCombat.currentParticipant().removeDefenseBonus();
+    }
+
+    private Hero activeHero(String heroName) {
+        Fighter current = activeCombat().currentParticipant();
+        if (!(current instanceof Hero hero) || !hero.name().equalsIgnoreCase(heroName)) {
+            throw new TurnActionInvalidException("Ce n'est pas le tour de " + heroName + ".");
+        }
+        return hero;
+    }
+
+    private Hero heroWithMainAction(String heroName) {
+        Hero hero = activeHero(heroName);
+        if (mainActionUsed) {
+            throw new TurnActionInvalidException(
+                    heroName + " a déjà utilisé son action principale ce tour-ci."
+            );
+        }
+        return hero;
+    }
+
+    private Fighter activeCreature(String creatureName) {
+        return currentCombat.creatures().stream()
+                .filter(creature -> creature.name().equalsIgnoreCase(creatureName))
+                .filter(creature -> !creature.isOutOfCombat())
+                .findFirst()
+                .orElseThrow(() -> new NoValidTargetException("Cible invalide : " + creatureName));
+    }
+
+    public boolean mainActionUsed() {
+        return mainActionUsed;
     }
 
     /**

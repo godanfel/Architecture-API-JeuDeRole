@@ -1,0 +1,50 @@
+package api.dto;
+
+import java.util.List;
+import java.util.Map;
+import model.Hero.HeroCaracteristic;
+
+/** Corps JSON des requêtes. Ils décrivent des actions du jeu, jamais un état à écrire (§18). */
+public final class Requests {
+
+    public record CreatePlayer(String name) {
+    }
+
+    /**
+     * @param species         HUMAIN, ELFE, NAIN, ...
+     * @param heroClass       GUERRIER, MAGE, ...
+     * @param characteristics valeur de départ de chaque caractéristique, par exemple {"FORCE": 15}
+     */
+    public record CreateHero(
+            String name,
+            String species,
+            String heroClass,
+            Map<HeroCaracteristic, Integer> characteristics
+    ) {
+    }
+
+    public record CreateLobby(String playerId, String name) {
+    }
+
+    public record JoinLobby(String playerId) {
+    }
+
+    public record SelectHero(String heroName) {
+    }
+
+    public record StartEncounter(String encounter) {
+    }
+
+    public record Attack(String hero, String target) {
+    }
+
+    /** @param spell MAGIC_MISSILE ou FIREBALL */
+    public record CastSpell(String hero, String spell, List<String> targets) {
+    }
+
+    public record HeroAction(String hero) {
+    }
+
+    private Requests() {
+    }
+}
