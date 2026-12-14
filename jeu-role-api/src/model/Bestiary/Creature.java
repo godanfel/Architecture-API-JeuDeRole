@@ -4,7 +4,7 @@ import model.Combat.Ability;
 import model.Combat.CreatureAttack;
 import model.Combat.CreatureBehavior;
 import model.Combat.CreatureWithExperience;
-import model.Combat.DiceRoller;
+import model.Dice.DiceRoller;
 import model.Combat.Fighter;
 
 /** Une créature en jeu : une instance créée à partir d'une {@link CreatureDefinition}. */

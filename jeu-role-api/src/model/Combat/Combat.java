@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Dice.DiceRoller;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;

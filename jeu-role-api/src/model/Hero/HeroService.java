@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import model.Exceptions.HeroNameAlreadyUsedException;
+import model.Exceptions.HeroNotFoundException;
 
 public final class HeroService {
 
@@ -23,6 +24,15 @@ public final class HeroService {
 
         Hero hero = new Hero(heroName, species, heroClass, rawCharacteristics);
         heroesByName.put(heroName, hero);
+        return hero;
+    }
+
+    /** @throws HeroNotFoundException si aucun héros ne porte ce nom */
+    public Hero get(HeroName heroName) {
+        Hero hero = heroesByName.get(heroName);
+        if (hero == null) {
+            throw new HeroNotFoundException(heroName.value());
+        }
         return hero;
     }
 
