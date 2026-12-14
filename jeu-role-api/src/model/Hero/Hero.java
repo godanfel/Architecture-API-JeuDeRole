@@ -160,6 +160,26 @@ public class Hero implements Fighter, SpellCaster {
         }
 
         this.xp = this.xp.add(amount);
+        while (level.canLevelUpWith(xp)) {
+            levelUp();
+        }
+    }
+
+    /**
+     * Gagne un niveau (§15) : PV maximum + (PV de base de la classe / 2 + modificateur
+     * de Constitution), avec une hausse minimale de 1 PV.
+     */
+    private void levelUp() {
+        level = level.next();
+        int constitutionModifier = characteristics.get(HeroCaracteristic.CONSTITUTION).getModifier();
+        hp.increaseMaximum(Math.max(1, heroClass.getBaseHp() / 2 + constitutionModifier));
+    }
+
+    /** Repos entre les combats (§15) : PV et magie restaurés, effets temporaires retirés. */
+    public void rest() {
+        hp.restoreAll();
+        magicPoints.restore(magicPoints.getMaximumMagicPoints());
+        removeDefenseBonus();
     }
 
     public Set<ArmourCategory> getAllowedArmourCategories() {

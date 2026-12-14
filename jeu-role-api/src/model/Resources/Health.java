@@ -2,7 +2,7 @@ package model.Resources;
 
 public final class Health {
 
-    private final int maximum;
+    private int maximum;
     private int current;
 
     private Health(int maximum) {
@@ -41,6 +41,23 @@ public final class Health {
         }
 
         current = Math.min(maximum, current + amount);
+    }
+
+    /**
+     * Monte le maximum (montée de niveau, §15). Les PV actuels montent du même nombre :
+     * le héros garde les mêmes blessures, mais ne perd pas le bénéfice du nouveau niveau.
+     */
+    public void increaseMaximum(int amount) {
+        if (amount < 1) {
+            throw new HealthInvalidException("La hausse des PV maximum doit être d'au moins 1.");
+        }
+        maximum += amount;
+        current += amount;
+    }
+
+    /** Repos (§15) : tous les PV sont restaurés. */
+    public void restoreAll() {
+        current = maximum;
     }
 
     public int getCurrentHp() {

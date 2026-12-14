@@ -30,6 +30,7 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | PUT | `/lobbies/{lobbyId}/players/{playerId}/hero` | `{"heroName"}` | Choisit un de ses héros |
 | POST | `/lobbies/{lobbyId}/game` | | Lance la partie |
 | GET | `/games/{gameId}` | | État de la partie et du groupe |
+| POST | `/games/{gameId}/rest` | | Le groupe se repose : PV et magie restaurés (hors combat) |
 | GET | `/games/{gameId}/encounters` | | Rencontres disponibles |
 | GET | `/games/{gameId}/log` | | Journal des événements de la partie (lecture seule) |
 | POST | `/games/{gameId}/combat` | `{"encounter": "Patrouille gobeline"}` | Commence une rencontre |
@@ -80,4 +81,4 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type:
 
 ## Pas encore disponible
 
-Obtention d'objets (récompenses), sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.
+Obtention d'objets (récompenses), sorts Soin et Bénédiction, effets Empoisonné et Étourdi.

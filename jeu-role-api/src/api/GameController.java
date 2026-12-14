@@ -52,6 +52,12 @@ public class GameController {
         return EventLogView.of(games.getGame(gameId));
     }
 
+    /** Le groupe se repose entre deux combats (§15). */
+    @PostMapping("/rest")
+    public GameView rest(@PathVariable("gameId") String gameId) {
+        return GameView.of(games.rest(gameId));
+    }
+
     @GetMapping("/encounters")
     public List<EncounterView> availableEncounters(@PathVariable("gameId") String gameId) {
         return games.availableEncounters(gameId).stream().map(EncounterView::of).toList();

@@ -1,6 +1,8 @@
 package model.Game;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -253,12 +255,31 @@ public final class Game {
 
         if (combat.result() == CombatResult.HEROES_VICTORY) {
             encounters.markWon(currentEncounterName);
+            Map<Hero, Integer> levelsBefore = new HashMap<>();
+            party.forEach(hero -> levelsBefore.put(hero, hero.getLevel().value()));
             experienceDistributor.distribute(combat);
             eventLog.add("Les héros remportent la rencontre.");
+            party.stream()
+                    .filter(hero -> hero.getLevel().value() > levelsBefore.get(hero))
+                    .forEach(hero -> eventLog.add(hero.name() + " atteint le niveau "
+                            + hero.getLevel().value() + " (" + hero.getMaxHP() + " PV maximum)."));
         } else if (combat.result() == CombatResult.CREATURES_VICTORY) {
             status = GameStatus.OVER;
             eventLog.add("Les créatures remportent le combat. La partie est terminée.");
         }
+    }
+
+    /**
+     * Le groupe se repose (§15) : tous les héros retrouvent leurs PV et leur magie,
+     * et perdent leurs effets temporaires. Impossible pendant un combat.
+     */
+    public void rest() {
+        ensureInProgress();
+        if (hasActiveCombat()) {
+            throw new ActiveCombatException("Le groupe ne peut pas se reposer pendant un combat.");
+        }
+        party.forEach(Hero::rest);
+        eventLog.add("Le groupe se repose : PV et magie restaurés.");
     }
 
     /** Le journal des événements de la partie (§16), en lecture seule. */

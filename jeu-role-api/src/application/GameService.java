@@ -69,6 +69,13 @@ public final class GameService {
     }
 
 
+    public Game rest(String gameId) {
+        Game game = games.get(gameId);
+        game.rest();
+        games.save(game);
+        return game;
+    }
+
     public void defend(String gameId, String heroName) {
         Game game = games.get(gameId);
         game.defend(heroName);
