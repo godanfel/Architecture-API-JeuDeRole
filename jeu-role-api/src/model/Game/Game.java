@@ -19,6 +19,7 @@ import model.Encounter.EncounterDefinition;
 import model.Exceptions.ActiveCombatException;
 import model.Exceptions.GameInvalidException;
 import model.Exceptions.GameOverException;
+import model.Exceptions.HeroNotFoundException;
 import model.Exceptions.NoValidTargetException;
 import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
@@ -120,6 +121,25 @@ public final class Game {
         return damage;
     }
 
+    /**
+     * Un héros boit une potion de soin (§7). En combat, c'est son action principale :
+     * il faut que ce soit son tour (§10). Hors combat, n'importe quel héros du groupe peut en boire.
+     *
+     * @return les PV récupérés
+     */
+    public int usePotion(String heroName, DiceRoller dice) {
+        ensureInProgress();
+        boolean inCombat = hasActiveCombat();
+        Hero hero = inCombat ? heroWithMainAction(heroName) : partyHero(heroName);
+
+        int healed = hero.drinkPotion(dice);
+        if (inCombat) {
+            mainActionUsed = true;
+        }
+        eventLog.add(hero.name() + " boit une potion de soin et récupère " + healed + " PV.");
+        return healed;
+    }
+
     /** Le héros actif se défend : +2 CA jusqu'au début de son prochain tour (§11). */
     public void defend(String heroName) {
         Hero hero = heroWithMainAction(heroName);
@@ -173,6 +193,13 @@ public final class Game {
             throw new TurnActionInvalidException("Ce n'est pas le tour de " + heroName + ".");
         }
         return hero;
+    }
+
+    private Hero partyHero(String heroName) {
+        return party.stream()
+                .filter(hero -> hero.name().equalsIgnoreCase(heroName))
+                .findFirst()
+                .orElseThrow(() -> new HeroNotFoundException(heroName));
     }
 
     private Hero heroWithMainAction(String heroName) {

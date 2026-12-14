@@ -158,6 +158,10 @@ public final class Responses {
         }
     }
 
+    /** Résultat d'une potion bue : PV récupérés, état du héros, et si c'était en combat. */
+    public record PotionView(int healed, boolean duringCombat, HeroView hero) {
+    }
+
     public record ErrorView(String error, String message) {
     }
 

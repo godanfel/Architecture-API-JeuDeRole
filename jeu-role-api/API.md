@@ -33,6 +33,7 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | GET | `/games/{gameId}/combat` | | Combat en cours ou dernier combat |
 | POST | `/games/{gameId}/combat/attack` | `{"hero", "target"}` | Le héros attaque une créature |
 | POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de dégâts (`MAGIC_MISSILE`, `FIREBALL`) |
+| POST | `/games/{gameId}/heroes/{heroName}/potion` | | Le héros boit une potion (en combat : son action principale, à son tour) |
 | POST | `/games/{gameId}/combat/defend` | `{"hero"}` | Le héros se défend (+2 CA) |
 | POST | `/games/{gameId}/combat/end-turn` | `{"hero"}` | Fin du tour ; les créatures jouent ensuite |
 
@@ -75,4 +76,4 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type:
 
 ## Pas encore disponible
 
-Potion et changement d'arme en combat, sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.
+Changement d'arme en combat, obtention de potions (récompenses), sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.

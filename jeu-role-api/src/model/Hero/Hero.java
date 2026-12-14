@@ -6,6 +6,8 @@ import model.Combat.Ability;
 import model.Combat.Fighter;
 import model.Combat.SpellCaster;
 import model.Combat.Weapon;
+import model.Dice.DiceRoller;
+import model.Exceptions.ParticipantOutOfCombatException;
 import model.Inventory.*;
 import model.Resources.Health;
 import model.Resources.MagicPoints;
@@ -174,6 +176,27 @@ public class Hero implements Fighter, SpellCaster {
 
     public void heal(int amount){
         hp.heal(amount);
+    }
+
+    /**
+     * Le héros boit une de ses potions de soin (§7) : elle rend 2d4 + 2 PV sans dépasser
+     * le maximum, puis disparaît de l'inventaire.
+     *
+     * @return les PV réellement récupérés
+     * @throws ParticipantOutOfCombatException si le héros est à 0 PV : il ne peut plus agir (§6)
+     * @throws InventoryInvalidException si le héros n'a aucune potion
+     */
+    public int drinkPotion(DiceRoller dice) {
+        if (isOutOfCombat()) {
+            throw new ParticipantOutOfCombatException(name() + " est hors combat et ne peut pas boire de potion.");
+        }
+        Potion potion = inventory.first(Potion.class)
+                .orElseThrow(() -> new InventoryInvalidException(name() + " n'a aucune potion de soin."));
+
+        int before = getCurrentHP();
+        heal(potion.rollHealing(dice));
+        inventory.remove(potion);
+        return getCurrentHP() - before;
     }
 
     // ---- Fighter : ce que le combat demande à un héros (§10 et §11) ----

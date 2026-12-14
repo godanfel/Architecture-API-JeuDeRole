@@ -54,6 +54,13 @@ public final class GameService {
         return damage;
     }
 
+    public int usePotion(String gameId, String heroName) {
+        Game game = games.get(gameId);
+        int healed = game.usePotion(heroName, dice);
+        games.save(game);
+        return healed;
+    }
+
     public void defend(String gameId, String heroName) {
         Game game = games.get(gameId);
         game.defend(heroName);
