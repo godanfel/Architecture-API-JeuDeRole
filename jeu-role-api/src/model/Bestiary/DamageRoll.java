@@ -14,6 +14,12 @@ public record DamageRoll(int numberOfDice, int sides, int bonus) {
     }
 
     public int roll(DiceRoller dice) {
-        return dice.roll(numberOfDice, sides) + bonus;
+        return roll(dice, false);
+    }
+
+    /** Un coup critique double le nombre de dés ; le bonus fixe ne change pas (§11). */
+    public int roll(DiceRoller dice, boolean critical) {
+        int dicesToRoll = critical ? numberOfDice * 2 : numberOfDice;
+        return dice.roll(dicesToRoll, sides) + bonus;
     }
 }

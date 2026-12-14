@@ -1,6 +1,8 @@
 package model.Resources;
 
-public class HealthInvalidException extends RuntimeException {
+import model.Exceptions.DomainException;
+
+public class HealthInvalidException extends DomainException {
     public HealthInvalidException(String s) {
         super(s);
     }

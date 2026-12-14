@@ -1,5 +1,7 @@
 package model.Hero;
 
+import model.Exceptions.ExperienceInvalidException;
+
 import model.Combat.Ability;
 import model.Combat.Fighter;
 import model.Combat.SpellCaster;
@@ -150,7 +152,7 @@ public class Hero implements Fighter, SpellCaster {
 
     public void gain(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException(
+            throw new ExperienceInvalidException(
                     "Le gain d'expérience ne peut pas être négatif."
             );
         }
