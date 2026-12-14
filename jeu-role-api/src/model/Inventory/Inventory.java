@@ -5,6 +5,7 @@ import model.Hero.Hero;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class Inventory {
     private List<Item> itemList;
@@ -36,6 +37,17 @@ public class Inventory {
 
     public List<Item> getItemList() {
         return Collections.unmodifiableList(itemList);
+    }
+
+    /** Le premier objet de ce type dans l'inventaire, par exemple la première potion. */
+    public <T extends Item> Optional<T> first(Class<T> type) {
+        return itemList.stream().filter(type::isInstance).map(type::cast).findFirst();
+    }
+
+    public void remove(Item item) {
+        if (!itemList.remove(item)) {
+            throw new InventoryInvalidException("Error, hero does not own this item");
+        }
     }
 
     public boolean contains(Item item) {

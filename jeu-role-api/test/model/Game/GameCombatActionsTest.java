@@ -9,10 +9,13 @@ import model.Combat.AttackResult;
 import model.Combat.SequenceDice;
 import model.Encounter.EncounterBoard;
 import model.Encounter.InMemoryEncounterCatalog;
+import model.Dice.FixedDiceRoller;
+import model.Exceptions.HeroNotFoundException;
 import model.Exceptions.NoValidTargetException;
 import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
 import model.Hero.fixtures.HeroFixture;
+import model.Inventory.Potion;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -110,5 +113,45 @@ class GameCombatActionsTest {
 
         assertThat(game.activeCombat().currentParticipant()).isSameInstanceAs(hero);
         assertThat(hero.currentHealth()).isEqualTo(12);
+    }
+
+    @Test
+    void usePotion_duringCombat_usesTheMainAction() {
+        // initiative 15 contre 5, puis potion : d4 = 3 et 3
+        SequenceDice dice = new SequenceDice(15, 5, 3, 3);
+        hero.getInventory().addItem(new Potion());
+        hero.takeDamage(10);
+        game.startEncounter(TROLL, dice);
+
+        int healed = game.usePotion("Aldric", dice);
+
+        assertThat(healed).isEqualTo(8);
+        assertThat(game.mainActionUsed()).isTrue();
+        assertThrows(TurnActionInvalidException.class, () -> game.attack("Aldric", "Troll", dice));
+        assertThat(game.eventLog()).contains("Aldric boit une potion de soin et récupère 8 PV.");
+    }
+
+    @Test
+    void usePotion_duringCombat_byAHeroWhoseTurnItIsNot_isRefused() {
+        SequenceDice dice = new SequenceDice(15, 5);
+        game.startEncounter(TROLL, dice);
+
+        assertThrows(TurnActionInvalidException.class, () -> game.usePotion("Eldrin", dice));
+    }
+
+    @Test
+    void usePotion_outOfCombat_isFreeAndDoesNotNeedATurn() {
+        hero.getInventory().addItem(new Potion());
+        hero.takeDamage(10);
+
+        int healed = game.usePotion("Aldric", new FixedDiceRoller(3));
+
+        assertThat(healed).isEqualTo(8);
+        assertThat(game.hasActiveCombat()).isFalse();
+    }
+
+    @Test
+    void usePotion_outOfCombat_byAHeroOutsideTheParty_isRefused() {
+        assertThrows(HeroNotFoundException.class, () -> game.usePotion("Eldrin", new FixedDiceRoller(3)));
     }
 }

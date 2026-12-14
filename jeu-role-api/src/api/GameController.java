@@ -8,6 +8,8 @@ import api.dto.Responses.CreatureTurnView;
 import api.dto.Responses.EncounterView;
 import api.dto.Responses.EventLogView;
 import api.dto.Responses.GameView;
+import api.dto.Responses.HeroView;
+import api.dto.Responses.PotionView;
 import application.GameService;
 import java.util.List;
 import model.Combat.AttackResult;
@@ -83,6 +85,24 @@ public class GameController {
                 RequestValues.enumValue(Spell.class, request.spell(), "spell"),
                 request.targets());
         return action(gameId, null, damage, List.of());
+    }
+
+    /**
+     * Un héros boit une potion de soin. En combat, c'est son action principale et il faut
+     * que ce soit son tour ; hors combat, l'action est libre (§7).
+     */
+    @PostMapping("/heroes/{heroName}/potion")
+    public PotionView usePotion(@PathVariable("gameId") String gameId,
+                                @PathVariable("heroName") String heroName) {
+        boolean duringCombat = games.getGame(gameId).hasActiveCombat();
+        int healed = games.usePotion(gameId, heroName);
+        Game game = games.getGame(gameId);
+        HeroView hero = game.party().stream()
+                .filter(member -> member.name().equalsIgnoreCase(heroName))
+                .findFirst()
+                .map(HeroView::of)
+                .orElseThrow();
+        return new PotionView(healed, duringCombat, hero);
     }
 
     @PostMapping("/combat/defend")
