@@ -17,6 +17,7 @@ import model.Combat.Combat;
 import model.Combat.Spell;
 import model.Exceptions.ActiveCombatException;
 import model.Game.Game;
+import model.Inventory.WeaponCategory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -103,6 +104,16 @@ public class GameController {
                 .map(HeroView::of)
                 .orElseThrow();
         return new PotionView(healed, duringCombat, hero);
+    }
+
+    /** Changer d'arme en combat : action principale du héros, à son tour (§7, §10). */
+    @PostMapping("/combat/weapon")
+    public ActionView changeWeapon(@PathVariable("gameId") String gameId,
+                                   @RequestBody Requests.ChangeWeapon request) {
+        games.changeWeapon(gameId,
+                RequestValues.required(request.hero(), "hero"),
+                RequestValues.enumValue(WeaponCategory.class, request.weapon(), "weapon"));
+        return action(gameId, null, null, List.of());
     }
 
     @PostMapping("/combat/defend")

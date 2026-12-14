@@ -132,10 +132,10 @@ public class Hero implements Fighter, SpellCaster {
 
     public void equipWeapon(WeaponCategory weapon){
         if(!heroClass.canUseWeapon(weapon)){
-            throw new ItemInvalidException("Invalid weapon choice, hero can't equip this weapon");
+            throw new ItemInvalidException("La classe " + heroClass.getName() + " ne peut pas utiliser cette arme : " + weapon + ".");
         }
         if(!inventory.contains(weapon)){
-            throw new InventoryInvalidException("Invalid weapon choice, Hero does not own this weapon");
+            throw new InventoryInvalidException(name() + " ne possède pas cette arme : " + weapon + ".");
         }
         equippedWeapon = weapon;
 
@@ -143,10 +143,10 @@ public class Hero implements Fighter, SpellCaster {
 
     public void equipArmour(ArmourCategory armour){
         if(!heroClass.canUseArmour(armour)) {
-            throw new ItemInvalidException("Invalid Armour choice, hero can't equip this Armour");
+            throw new ItemInvalidException("La classe " + heroClass.getName() + " ne peut pas porter cette armure : " + armour + ".");
         }
         if(!inventory.contains(armour)){
-            throw new InventoryInvalidException("Invalid Armour choice, Hero does not own this armour");
+            throw new InventoryInvalidException(name() + " ne possède pas cette armure : " + armour + ".");
         }
         equippedArmour = armour;
 

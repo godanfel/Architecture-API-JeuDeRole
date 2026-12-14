@@ -62,6 +62,19 @@ public final class Responses {
         }
     }
 
+    /** Inventaire d'un héros (§7, §18) : ce qu'il porte et ce qu'il possède. */
+    public record InventoryView(String equippedWeapon, String equippedArmour, int capacity,
+                                List<String> items) {
+        public static InventoryView of(Hero hero) {
+            return new InventoryView(
+                    hero.getEquippedWeapon().name(),
+                    hero.getEquippedArmour().name(),
+                    10,
+                    hero.getInventory().getItemList().stream().map(Responses::itemName).toList()
+            );
+        }
+    }
+
     public record LobbyMemberView(String playerId, String heroName) {
     }
 

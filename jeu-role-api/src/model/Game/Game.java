@@ -23,6 +23,7 @@ import model.Exceptions.HeroNotFoundException;
 import model.Exceptions.NoValidTargetException;
 import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
+import model.Inventory.WeaponCategory;
 import model.Progression.ExperienceDistributor;
 
 /**
@@ -138,6 +139,23 @@ public final class Game {
         }
         eventLog.add(hero.name() + " boit une potion de soin et récupère " + healed + " PV.");
         return healed;
+    }
+
+    /**
+     * En combat, le héros actif équipe une autre arme qu'il possède et que sa classe permet.
+     * Cela consomme son action principale (§7, §10). Hors combat, le changement est libre
+     * et passe par PlayerService.
+     */
+    public void changeWeapon(String heroName, WeaponCategory weapon) {
+        Hero hero = heroWithMainAction(heroName);
+        hero.equipWeapon(weapon);
+        mainActionUsed = true;
+        eventLog.add(hero.name() + " équipe " + label(weapon) + ".");
+    }
+
+    /** Vrai si ce héros fait partie d'un combat en cours dans cette partie. */
+    public boolean isFighting(String heroName) {
+        return hasActiveCombat() && party.stream().anyMatch(hero -> hero.name().equalsIgnoreCase(heroName));
     }
 
     /** Le héros actif se défend : +2 CA jusqu'au début de son prochain tour (§11). */

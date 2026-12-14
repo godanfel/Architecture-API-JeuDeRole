@@ -45,6 +45,17 @@ public final class Requests {
     public record HeroAction(String hero) {
     }
 
+    /** @param weapon EPEE_LONGUE, HACHE, MASSE, DAGUE, ARC ou BATON */
+    public record EquipWeapon(String weapon) {
+    }
+
+    public record ChangeWeapon(String hero, String weapon) {
+    }
+
+    /** @param armour SANS_ARMURE, ARMURE_DE_CUIR ou ARMURE_DE_MAILLES */
+    public record EquipArmour(String armour) {
+    }
+
     private Requests() {
     }
 }

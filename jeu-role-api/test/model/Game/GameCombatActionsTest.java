@@ -15,7 +15,10 @@ import model.Exceptions.NoValidTargetException;
 import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
 import model.Hero.fixtures.HeroFixture;
+import model.Inventory.InventoryInvalidException;
+import model.Inventory.ItemInvalidException;
 import model.Inventory.Potion;
+import model.Inventory.WeaponCategory;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -153,5 +156,35 @@ class GameCombatActionsTest {
     @Test
     void usePotion_outOfCombat_byAHeroOutsideTheParty_isRefused() {
         assertThrows(HeroNotFoundException.class, () -> game.usePotion("Eldrin", new FixedDiceRoller(3)));
+    }
+
+    @Test
+    void changeWeapon_duringCombat_equipsItAndUsesTheMainAction() {
+        SequenceDice dice = new SequenceDice(15, 5);
+        hero.getInventory().addItem(WeaponCategory.HACHE);
+        game.startEncounter(TROLL, dice);
+
+        game.changeWeapon("Aldric", WeaponCategory.HACHE);
+
+        assertThat(hero.getEquippedWeapon()).isEqualTo(WeaponCategory.HACHE);
+        assertThat(game.mainActionUsed()).isTrue();
+        assertThrows(TurnActionInvalidException.class, () -> game.attack("Aldric", "Troll", dice));
+        assertThat(game.eventLog()).contains("Aldric équipe hache.");
+    }
+
+    @Test
+    void changeWeapon_toAWeaponNotOwned_isRefusedAndKeepsTheAction() {
+        game.startEncounter(TROLL, new SequenceDice(15, 5));
+
+        assertThrows(InventoryInvalidException.class, () -> game.changeWeapon("Aldric", WeaponCategory.HACHE));
+        assertThat(game.mainActionUsed()).isFalse();
+    }
+
+    @Test
+    void changeWeapon_toAWeaponTheClassCannotUse_isRefused() {
+        hero.getInventory().addItem(WeaponCategory.ARC);
+        game.startEncounter(TROLL, new SequenceDice(15, 5));
+
+        assertThrows(ItemInvalidException.class, () -> game.changeWeapon("Aldric", WeaponCategory.ARC));
     }
 }

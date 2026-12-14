@@ -27,7 +27,7 @@ class LobbyServiceTest {
     private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
     private final HeroService heroes = new HeroService();
     private final InMemoryGameRepository games = new InMemoryGameRepository();
-    private final PlayerService playerService = new PlayerService(players, heroes);
+    private final PlayerService playerService = new PlayerService(players, heroes, games);
     private final LobbyService lobbyService = new LobbyService(
             new InMemoryLobbyRepository(), players, heroes, games,
             () -> new EncounterBoard(new InMemoryEncounterCatalog(), new InMemoryBestiary()));

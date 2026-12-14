@@ -8,6 +8,7 @@ import model.Dice.DiceRoller;
 import model.Encounter.EncounterDefinition;
 import model.Game.CreatureTurn;
 import model.Game.Game;
+import model.Inventory.WeaponCategory;
 import model.Game.GameRepository;
 
 /** Cas d'utilisation d'une partie : consulter, commencer une rencontre et agir en combat (§8, §10, §18). */
@@ -60,6 +61,13 @@ public final class GameService {
         games.save(game);
         return healed;
     }
+
+    public void changeWeapon(String gameId, String heroName, WeaponCategory weapon) {
+        Game game = games.get(gameId);
+        game.changeWeapon(heroName, weapon);
+        games.save(game);
+    }
+
 
     public void defend(String gameId, String heroName) {
         Game game = games.get(gameId);

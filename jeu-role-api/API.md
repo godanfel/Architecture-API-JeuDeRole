@@ -19,6 +19,9 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | POST | `/players/{playerId}/heroes` | `{"name", "species", "heroClass", "characteristics"}` | Crée un héros pour ce joueur |
 | GET | `/players/{playerId}/heroes` | | Héros du joueur |
 | GET | `/players/{playerId}/heroes/{heroName}` | | Un héros du joueur |
+| GET | `/players/{playerId}/heroes/{heroName}/inventory` | | Inventaire : arme et armure portées, objets possédés |
+| PUT | `/players/{playerId}/heroes/{heroName}/weapon` | `{"weapon": "HACHE"}` | Change d'arme hors combat |
+| PUT | `/players/{playerId}/heroes/{heroName}/armour` | `{"armour": "ARMURE_DE_CUIR"}` | Change d'armure hors combat |
 | GET | `/lobbies` | | Liste des lobbys |
 | POST | `/lobbies` | `{"playerId", "name"}` | Crée un lobby, le créateur y entre |
 | GET | `/lobbies/{lobbyId}` | | Consulte un lobby |
@@ -34,6 +37,7 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | POST | `/games/{gameId}/combat/attack` | `{"hero", "target"}` | Le héros attaque une créature |
 | POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de dégâts (`MAGIC_MISSILE`, `FIREBALL`) |
 | POST | `/games/{gameId}/heroes/{heroName}/potion` | | Le héros boit une potion (en combat : son action principale, à son tour) |
+| POST | `/games/{gameId}/combat/weapon` | `{"hero", "weapon"}` | Change d'arme en combat (action principale) |
 | POST | `/games/{gameId}/combat/defend` | `{"hero"}` | Le héros se défend (+2 CA) |
 | POST | `/games/{gameId}/combat/end-turn` | `{"hero"}` | Fin du tour ; les créatures jouent ensuite |
 
@@ -76,4 +80,4 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type:
 
 ## Pas encore disponible
 
-Changement d'arme en combat, obtention de potions (récompenses), sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.
+Obtention d'objets (récompenses), sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.

@@ -42,7 +42,7 @@ class ApiScenarioTest {
     private final InMemoryGameRepository gameRepository = new InMemoryGameRepository();
 
     private final PlayerController players =
-            new PlayerController(new PlayerService(playerRepository, heroService));
+            new PlayerController(new PlayerService(playerRepository, heroService, gameRepository));
     private final LobbyController lobbies = new LobbyController(new LobbyService(
             new InMemoryLobbyRepository(), playerRepository, heroService, gameRepository,
             () -> new EncounterBoard(new InMemoryEncounterCatalog(), new InMemoryBestiary())));
