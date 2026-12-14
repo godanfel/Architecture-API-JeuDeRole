@@ -1,6 +1,8 @@
 package model.Hero;
 
-public class AbilityScoreInvalidException extends RuntimeException {
+import model.Exceptions.DomainException;
+
+public class AbilityScoreInvalidException extends DomainException {
     public AbilityScoreInvalidException(String s) {
         super(s);
     }

@@ -1,12 +1,14 @@
 package model.Bestiary;
 
 import model.Combat.Ability;
+import model.Combat.CreatureAttack;
 import model.Combat.CreatureBehavior;
 import model.Combat.CreatureWithExperience;
+import model.Combat.DiceRoller;
 import model.Combat.Fighter;
 
 /** Une créature en jeu : une instance créée à partir d'une {@link CreatureDefinition}. */
-public final class Creature implements Fighter, CreatureWithExperience {
+public final class Creature implements Fighter, CreatureWithExperience, CreatureAttack {
 
     private final CreatureDefinition definition;
     private final String displayName;
@@ -49,6 +51,11 @@ public final class Creature implements Fighter, CreatureWithExperience {
 
     public DamageRoll damage() {
         return definition.damage();
+    }
+
+    @Override
+    public int rollDamage(DiceRoller dice, boolean critical) {
+        return definition.damage().roll(dice, critical);
     }
 
     public CreatureBehavior behavior() {
