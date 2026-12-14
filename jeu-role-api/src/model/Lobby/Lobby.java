@@ -1,94 +1,132 @@
 package model.Lobby;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import model.Exceptions.LobbyActionInvalidException;
+import model.Exceptions.LobbyFullException;
+import model.Hero.HeroName;
 
-public class Lobby {
+/**
+ * Salle d'attente avant une partie (§2) : au plus quatre joueurs, chacun choisit
+ * un de ses héros, puis la partie est lancée quand tout le monde est prêt.
+ * Le lobby ne vérifie pas à qui appartient un héros : c'est le rôle de LobbyService.
+ */
+public final class Lobby {
 
+    public static final int MAX_PLAYERS = 4;
+    public static final int MIN_PLAYERS_TO_START = 1;
 
-    private String id;
-    private String name;
-    private String creatorId;
-    private List<String> playerIds;
-    private LobbyStatus status;
-
-
+    private final String id;
+    private final String name;
+    private final String creatorId;
+    /** Joueurs dans l'ordre d'arrivée, avec le héros choisi (null tant qu'aucun choix). */
+    private final Map<String, HeroName> selectedHeroByPlayer = new LinkedHashMap<>();
+    private LobbyStatus status = LobbyStatus.WAITING;
 
     public Lobby(String name, String creatorId) {
+        if (name == null || name.isBlank()) {
+            throw new LobbyActionInvalidException("Le nom du lobby est obligatoire.");
+        }
+        if (creatorId == null || creatorId.isBlank()) {
+            throw new LobbyActionInvalidException("Le créateur du lobby est obligatoire.");
+        }
         this.id = UUID.randomUUID().toString();
-        this.name = name;
+        this.name = name.trim();
         this.creatorId = creatorId;
-        this.playerIds = new ArrayList<>();
-        this.playerIds.add(creatorId);
-        this.status = LobbyStatus.WAITING;
+        selectedHeroByPlayer.put(creatorId, null);
     }
 
+    public void join(String playerId) {
+        ensureWaiting();
+        if (selectedHeroByPlayer.containsKey(playerId)) {
+            throw new LobbyActionInvalidException("Le joueur est déjà dans ce lobby.");
+        }
+        if (selectedHeroByPlayer.size() >= MAX_PLAYERS) {
+            throw new LobbyFullException(MAX_PLAYERS);
+        }
+        selectedHeroByPlayer.put(playerId, null);
+    }
 
-    public String getId() {
+    public void leave(String playerId) {
+        ensureWaiting();
+        ensureMember(playerId);
+        selectedHeroByPlayer.remove(playerId);
+    }
+
+    public void selectHero(String playerId, HeroName heroName) {
+        ensureWaiting();
+        ensureMember(playerId);
+        selectedHeroByPlayer.put(playerId, heroName);
+    }
+
+    /** Vrai quand assez de joueurs sont présents et que chacun a choisi un héros. */
+    public boolean isReady() {
+        return selectedHeroByPlayer.size() >= MIN_PLAYERS_TO_START
+                && !selectedHeroByPlayer.containsValue(null);
+    }
+
+    /** Passe le lobby en partie et renvoie le groupe : les héros choisis, dans l'ordre d'arrivée. */
+    public List<HeroName> start() {
+        ensureWaiting();
+        if (!isReady()) {
+            throw new LobbyActionInvalidException(
+                    "Chaque joueur du lobby doit avoir choisi un héros avant de lancer la partie."
+            );
+        }
+        status = LobbyStatus.IN_GAME;
+        return new ArrayList<>(selectedHeroByPlayer.values());
+    }
+
+    public String id() {
         return id;
     }
 
-    public String getName() {
+    public String name() {
         return name;
     }
 
-    public String getCreatorId() {
+    public String creatorId() {
         return creatorId;
     }
 
-    public List<String> getPlayerIds() {
-        return playerIds;
-    }
-
-    public LobbyStatus getStatus() {
+    public LobbyStatus status() {
         return status;
     }
 
-
-    public void setName(String name) {
-        this.name = name;
+    public List<String> playerIds() {
+        return List.copyOf(selectedHeroByPlayer.keySet());
     }
-
-    public void setStatus(LobbyStatus status) {
-        this.status = status;
-    }
-
-
-    public boolean addPlayer(String playerId) {
-        if (playerId == null || playerId.isBlank()) {
-            return false;
-        }
-
-        if (playerIds.contains(playerId)) {
-            return false;
-        }
-
-        playerIds.add(playerId);
-        return true;
-    }
-
-
-    public boolean removePlayer(String playerId) {
-        if (playerId == null) {
-            return false;
-        }
-
-        return playerIds.remove(playerId);
-    }
-
 
     public boolean containsPlayer(String playerId) {
-        return playerIds.contains(playerId);
+        return selectedHeroByPlayer.containsKey(playerId);
     }
 
-
-    public int getPlayerCount() {
-        return playerIds.size();
+    public Optional<HeroName> selectedHero(String playerId) {
+        ensureMember(playerId);
+        return Optional.ofNullable(selectedHeroByPlayer.get(playerId));
     }
 
+    public int playerCount() {
+        return selectedHeroByPlayer.size();
+    }
 
     public boolean isEmpty() {
-        return playerIds.isEmpty();
+        return selectedHeroByPlayer.isEmpty();
+    }
+
+    private void ensureWaiting() {
+        if (status != LobbyStatus.WAITING) {
+            throw new LobbyActionInvalidException("La partie de ce lobby est déjà lancée.");
+        }
+    }
+
+    private void ensureMember(String playerId) {
+        if (!selectedHeroByPlayer.containsKey(playerId)) {
+            throw new LobbyActionInvalidException("Le joueur n'est pas dans ce lobby.");
+        }
     }
 }
