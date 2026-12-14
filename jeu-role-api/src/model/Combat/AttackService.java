@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Dice.DiceRoller;
+
 import model.Exceptions.CombatInvalidException;
 import model.Exceptions.ParticipantOutOfCombatException;
 

@@ -1,9 +1,17 @@
 package model.Dice;
-//par requete du prof on doit avoir une facon de verifier des situations a resultat connu a l'avance
-//du type de quel output on aura de chaque roll
-//pour ceci j'ai fait 2 types de des, un aleatoire et un previsible
-//donc on peut voir le resultat de chaque roll avant d'y essayer
 
+// Seule interface de dés du projet (§13) : on peut injecter des dés
+// aléatoires (RandomDiceRoller) ou à résultat connu (FixedDiceRoller)
+// pour vérifier des situations dont on connaît le résultat d'avance.
 public interface DiceRoller {
+
     int roll(int sides);
+
+    default int roll(int numberOfDice, int sides) {
+        int total = 0;
+        for (int i = 0; i < numberOfDice; i++) {
+            total += roll(sides);
+        }
+        return total;
+    }
 }

@@ -13,7 +13,7 @@ import model.Combat.AttackResult;
 import model.Combat.AttackService;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
-import model.Combat.DiceRoller;
+import model.Dice.DiceRoller;
 import model.Combat.Fighter;
 import model.Combat.Spell;
 import model.Combat.SpellService;

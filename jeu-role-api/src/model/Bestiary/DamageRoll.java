@@ -1,6 +1,6 @@
 package model.Bestiary;
 
-import model.Combat.DiceRoller;
+import model.Dice.DiceRoller;
 import model.Exceptions.CreatureDefinitionInvalidException;
 
 /** Dégâts d'une créature : {@code numberOfDice}d{@code sides} + {@code bonus}. Ex. 1d6 + 1. */

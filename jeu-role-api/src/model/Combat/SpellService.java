@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Dice.DiceRoller;
+
 import model.Exceptions.SpellInvalidException;
 
 import java.util.List;

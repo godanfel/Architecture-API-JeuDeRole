@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Dice.DiceRoller;
+
 /** Ce que sait faire une créature qui attaque : des dégâts fixes, sans caractéristiques (§9 et §11). */
 public interface CreatureAttack {
 
