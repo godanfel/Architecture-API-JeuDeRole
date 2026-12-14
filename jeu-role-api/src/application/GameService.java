@@ -1,13 +1,16 @@
 package application;
 
 import java.util.List;
+import model.Combat.AttackResult;
 import model.Combat.Combat;
+import model.Combat.Spell;
 import model.Dice.DiceRoller;
 import model.Encounter.EncounterDefinition;
+import model.Game.CreatureTurn;
 import model.Game.Game;
 import model.Game.GameRepository;
 
-/** Cas d'utilisation d'une partie : consulter, voir les rencontres, commencer une rencontre (§8, §18). */
+/** Cas d'utilisation d'une partie : consulter, commencer une rencontre et agir en combat (§8, §10, §18). */
 public final class GameService {
 
     private final GameRepository games;
@@ -35,5 +38,32 @@ public final class GameService {
 
     public Combat activeCombat(String gameId) {
         return games.get(gameId).activeCombat();
+    }
+
+    public AttackResult attack(String gameId, String heroName, String targetName) {
+        Game game = games.get(gameId);
+        AttackResult result = game.attack(heroName, targetName, dice);
+        games.save(game);
+        return result;
+    }
+
+    public int castDamageSpell(String gameId, String heroName, Spell spell, List<String> targetNames) {
+        Game game = games.get(gameId);
+        int damage = game.castDamageSpell(heroName, spell, targetNames, dice);
+        games.save(game);
+        return damage;
+    }
+
+    public void defend(String gameId, String heroName) {
+        Game game = games.get(gameId);
+        game.defend(heroName);
+        games.save(game);
+    }
+
+    public List<CreatureTurn> endTurn(String gameId, String heroName) {
+        Game game = games.get(gameId);
+        List<CreatureTurn> turns = game.endTurn(heroName, dice);
+        games.save(game);
+        return turns;
     }
 }
