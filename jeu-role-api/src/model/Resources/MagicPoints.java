@@ -1,5 +1,7 @@
 package model.Resources;
 
+import model.Exceptions.InsufficientMagicException;
+
 public final class MagicPoints {
 
     private final int maximum;
@@ -8,7 +10,7 @@ public final class MagicPoints {
     private MagicPoints(int maximum) {
 
         if (maximum < 0) {
-            throw new IllegalArgumentException(
+            throw new MagicPointsInvalidException(
                     "Les points de magie maximum ne peuvent pas être négatifs."
             );
         }
@@ -24,13 +26,13 @@ public final class MagicPoints {
     public void spend(int amount) {
 
         if (amount < 0) {
-            throw new IllegalArgumentException(
+            throw new MagicPointsInvalidException(
                     "Le coût en magie ne peut pas être négatif."
             );
         }
 
         if (amount > current) {
-            throw new IllegalStateException(
+            throw new InsufficientMagicException(
                     "Le héros ne possède pas suffisamment de magie."
             );
         }
@@ -41,7 +43,7 @@ public final class MagicPoints {
     public void restore(int amount) {
 
         if (amount < 0) {
-            throw new IllegalArgumentException(
+            throw new MagicPointsInvalidException(
                     "La restauration ne peut pas être négative."
             );
         }

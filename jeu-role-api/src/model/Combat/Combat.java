@@ -2,7 +2,11 @@ package model.Combat;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import model.Exceptions.CombatEndedException;
+import model.Exceptions.CombatInvalidException;
 
 public class Combat {
 
@@ -21,7 +25,7 @@ public class Combat {
     ) {
         if (heroes == null || heroes.isEmpty()
                 || creatures == null || creatures.isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new CombatInvalidException(
                     "Le combat doit avoir deux camps non vides."
             );
         }
@@ -37,20 +41,33 @@ public class Combat {
         this.currentTurnIndex = 0;
     }
 
+    /**
+     * Détermine l'ordre d'initiative : un seul jet de d20 par participant (héros d'abord,
+     * puis créatures), plus son bonus d'initiative. Le plus haut résultat joue en premier ;
+     * en cas d'égalité, l'ordre de départ est conservé.
+     */
     public void start() {
-        initiativeOrder.clear();
-        initiativeOrder.addAll(heroes);
-        initiativeOrder.addAll(creatures);
-            initiativeOrder.sort(
-                    Comparator.comparingInt((Fighter participant) ->
-                            dice.roll(20) + participant.initiativeBonus()
-                    ).reversed()
-            );
+        List<Fighter> participants = new ArrayList<>(heroes);
+        participants.addAll(creatures);
 
+        Map<Fighter, Integer> initiatives = new IdentityHashMap<>();
+        for (Fighter participant : participants) {
+            initiatives.put(participant, dice.roll(20) + participant.initiativeBonus());
+        }
+
+        participants.sort(
+                Comparator.comparingInt((Fighter participant) -> initiatives.get(participant)).reversed()
+        );
+
+        initiativeOrder.clear();
+        initiativeOrder.addAll(participants);
+        currentRound = 1;
+        currentTurnIndex = 0;
     }
 
     public Fighter currentParticipant() {
         ensureCombatInProgress();
+        ensureStarted();
 
         skipDefeatedParticipants();
 
@@ -60,6 +77,7 @@ public class Combat {
     public void endTurn() {
 
         ensureCombatInProgress();
+        ensureStarted();
 
         currentTurnIndex++;
 
@@ -93,8 +111,17 @@ public class Combat {
     public void ensureCombatInProgress() {
 
         if (result != CombatResult.IN_PROGRESS) {
-            throw new IllegalStateException(
+            throw new CombatEndedException(
                     "Le combat est terminé."
+            );
+        }
+    }
+
+    private void ensureStarted() {
+
+        if (initiativeOrder.isEmpty()) {
+            throw new CombatInvalidException(
+                    "Le combat n'a pas encore commencé."
             );
         }
     }

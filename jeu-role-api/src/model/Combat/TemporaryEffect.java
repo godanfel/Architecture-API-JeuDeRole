@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Exceptions.CombatInvalidException;
+
 public class TemporaryEffect {
 
     private final EffectType type;
@@ -12,7 +14,7 @@ public class TemporaryEffect {
             int armorBonus
     ) {
         if (remainingTurns < 1) {
-            throw new IllegalArgumentException(
+            throw new CombatInvalidException(
                     "La durée doit être positive."
             );
         }

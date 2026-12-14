@@ -1,5 +1,7 @@
 package model.Combat;
 
+import model.Exceptions.SpellInvalidException;
+
 import java.util.List;
 
 public class SpellService {
@@ -18,7 +20,7 @@ public class SpellService {
 
         if (spell != Spell.MAGIC_MISSILE
                 && spell != Spell.FIREBALL) {
-            throw new IllegalArgumentException(
+            throw new SpellInvalidException(
                     "Ce sort ne cause pas de dégâts."
             );
         }
@@ -26,7 +28,7 @@ public class SpellService {
         int cost = spell.magicCost();
 
         if (targets == null || targets.isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new SpellInvalidException(
                     "Le sort doit avoir au moins une cible."
             );
         }
@@ -34,7 +36,7 @@ public class SpellService {
         // La vérification et la consommation de magie
         // doivent être déléguées à Hero.
         if (!(caster instanceof SpellCaster spellCaster)) {
-            throw new IllegalStateException(
+            throw new SpellInvalidException(
                     "Ce participant ne peut pas lancer de sorts."
             );
         }

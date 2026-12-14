@@ -1,6 +1,8 @@
 package model.Inventory;
 
-public class ItemInvalidException extends RuntimeException {
+import model.Exceptions.DomainException;
+
+public class ItemInvalidException extends DomainException {
     public ItemInvalidException(String s) { super(s);
     }
 }
