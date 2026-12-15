@@ -4,3 +4,8 @@ out/
 .idea/
 *.iml
 target/
+
+### IntelliJ IDEA et Maven ###
+.idea/
+*.iml
+target/
