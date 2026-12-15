@@ -5,6 +5,7 @@ import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
 import model.Combat.Fighter;
+import model.Combat.SpellResult;
 import model.Encounter.EncounterDefinition;
 import model.Game.CreatureTurn;
 import model.Game.Game;
@@ -159,8 +160,14 @@ public final class Responses {
         }
     }
 
+    public record SpellView(String spell, int damage, int healed, List<String> targets) {
+        public static SpellView of(SpellResult result) {
+            return new SpellView(result.spell().name(), result.damage(), result.healed(), result.targets());
+        }
+    }
+
     /** Réponse d'une action de combat : son résultat, ce qu'ont fait les créatures, et l'état du combat. */
-    public record ActionView(AttackView attack, Integer spellDamage, List<CreatureTurnView> creatureTurns,
+    public record ActionView(AttackView attack, SpellView spell, List<CreatureTurnView> creatureTurns,
                              CombatView combat, String gameStatus) {
     }
 

@@ -38,7 +38,11 @@ public final class Requests {
     public record Attack(String hero, String target) {
     }
 
-    /** @param spell MAGIC_MISSILE ou FIREBALL */
+    /**
+     * @param spell   MAGIC_MISSILE, FIREBALL, HEAL ou BLESSING
+     * @param targets une cible pour MAGIC_MISSILE (une créature) et HEAL (un héros) ;
+     *                ignoré pour FIREBALL et BLESSING, qui visent tout un camp
+     */
     public record CastSpell(String hero, String spell, List<String> targets) {
     }
 

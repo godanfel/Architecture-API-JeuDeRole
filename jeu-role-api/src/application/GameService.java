@@ -4,6 +4,7 @@ import java.util.List;
 import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.Spell;
+import model.Combat.SpellResult;
 import model.Dice.DiceRoller;
 import model.Encounter.EncounterDefinition;
 import model.Game.CreatureTurn;
@@ -48,11 +49,11 @@ public final class GameService {
         return result;
     }
 
-    public int castDamageSpell(String gameId, String heroName, Spell spell, List<String> targetNames) {
+    public SpellResult castSpell(String gameId, String heroName, Spell spell, List<String> targetNames) {
         Game game = games.get(gameId);
-        int damage = game.castDamageSpell(heroName, spell, targetNames, dice);
+        SpellResult result = game.castSpell(heroName, spell, targetNames, dice);
         games.save(game);
-        return damage;
+        return result;
     }
 
     public int usePotion(String gameId, String heroName) {

@@ -1,5 +1,7 @@
 package model.Hero;
 
+import model.Combat.Spell;
+
 import model.Inventory.ArmourCategory;
 import model.Inventory.WeaponCategory;
 
@@ -63,5 +65,14 @@ public enum HeroClassCategory implements HeroClass {
     @Override
     public ArmourCategory startingArmour() {
         return this.startingArmour;
+    }
+
+    @Override
+    public Set<Spell> getSpells() {
+        return switch (this) {
+            case MAGE -> Set.of(Spell.MAGIC_MISSILE, Spell.FIREBALL);
+            case CLERC -> Set.of(Spell.HEAL, Spell.BLESSING);
+            default -> Set.of();
+        };
     }
 }

@@ -3,6 +3,8 @@ package model.Hero;
 import model.Exceptions.ExperienceInvalidException;
 
 import model.Combat.Ability;
+import model.Combat.Ally;
+import model.Combat.Spell;
 import model.Combat.Fighter;
 import model.Combat.SpellCaster;
 import model.Combat.Weapon;
@@ -17,9 +19,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class Hero implements Fighter, SpellCaster {
+public class Hero implements Ally, SpellCaster {
     private static final int PROFICIENCY_BONUS = 2;
     private static final int DEFENSE_BONUS = 2;
+    private static final int BLESSING_BONUS = 1;
 
     private HeroName name;
     private Species species;
@@ -45,6 +48,10 @@ public class Hero implements Fighter, SpellCaster {
     private Inventory inventory;
 
     private int defenseBonus;
+    /** +1 CA de Bénédiction ; 0 sans Bénédiction (§12). */
+    private int blessingBonus;
+    /** Vrai quand le tour qui suit la Bénédiction a commencé : elle prend fin à la fin de ce tour. */
+    private boolean blessedTurnStarted;
 
     public Hero(HeroName name, Species species, HeroClass heroClass, Map<HeroCaracteristic, Integer> rawCharacteristics){
         this.name = name;
@@ -180,6 +187,7 @@ public class Hero implements Fighter, SpellCaster {
         hp.restoreAll();
         magicPoints.restore(magicPoints.getMaximumMagicPoints());
         removeDefenseBonus();
+        removeBlessing();
     }
 
     public Set<ArmourCategory> getAllowedArmourCategories() {
@@ -238,7 +246,7 @@ public class Hero implements Fighter, SpellCaster {
         if (equippedArmour.hasDexterityBonus()) {
             armorClass += abilityModifier(Ability.DEXTERITE);
         }
-        return armorClass + defenseBonus;
+        return armorClass + defenseBonus + blessingBonus;
     }
 
     /** Initiative : modificateur de Dextérité (le d20 est lancé par le combat). */
@@ -280,7 +288,39 @@ public class Hero implements Fighter, SpellCaster {
         defenseBonus = 0;
     }
 
+    /** Bénédiction : +1 CA jusqu'à la fin de son prochain tour (§12). Ne se cumule pas. */
+    @Override
+    public void bless() {
+        blessingBonus = BLESSING_BONUS;
+        blessedTurnStarted = false;
+    }
+
+    @Override
+    public void startTurn() {
+        removeDefenseBonus();
+        if (blessingBonus > 0) {
+            blessedTurnStarted = true;
+        }
+    }
+
+    @Override
+    public void endTurn() {
+        if (blessingBonus > 0 && blessedTurnStarted) {
+            removeBlessing();
+        }
+    }
+
+    private void removeBlessing() {
+        blessingBonus = 0;
+        blessedTurnStarted = false;
+    }
+
     // ---- SpellCaster ----
+
+    @Override
+    public boolean knows(Spell spell) {
+        return heroClass.getSpells().contains(spell);
+    }
 
     /** Dépense de la magie ; refuse si le héros n'en a pas assez (§6). */
     @Override

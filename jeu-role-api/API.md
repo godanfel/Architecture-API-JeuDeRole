@@ -36,7 +36,7 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | POST | `/games/{gameId}/combat` | `{"encounter": "Patrouille gobeline"}` | Commence une rencontre |
 | GET | `/games/{gameId}/combat` | | Combat en cours ou dernier combat |
 | POST | `/games/{gameId}/combat/attack` | `{"hero", "target"}` | Le héros attaque une créature |
-| POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de dégâts (`MAGIC_MISSILE`, `FIREBALL`) |
+| POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de sa classe : `MAGIC_MISSILE` (1 créature), `FIREBALL` (toutes les créatures, sans `targets`), `HEAL` (1 héros, même à 0 PV), `BLESSING` (tous les héros, sans `targets`) |
 | POST | `/games/{gameId}/heroes/{heroName}/potion` | | Le héros boit une potion (en combat : son action principale, à son tour) |
 | POST | `/games/{gameId}/combat/weapon` | `{"hero", "weapon"}` | Change d'arme en combat (action principale) |
 | POST | `/games/{gameId}/combat/defend` | `{"hero"}` | Le héros se défend (+2 CA) |
@@ -81,4 +81,4 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type:
 
 ## Pas encore disponible
 
-Obtention d'objets (récompenses), sorts Soin et Bénédiction, effets Empoisonné et Étourdi.
+Obtention d'objets (récompenses) et effets Empoisonné et Étourdi (aucune règle de l'énoncé ne les applique encore).
