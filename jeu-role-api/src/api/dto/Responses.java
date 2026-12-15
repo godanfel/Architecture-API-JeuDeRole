@@ -4,6 +4,7 @@ import java.util.List;
 import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
+import model.Combat.Enrageable;
 import model.Combat.Fighter;
 import model.Combat.SpellResult;
 import model.Encounter.EncounterDefinition;
@@ -119,10 +120,12 @@ public final class Responses {
         }
     }
 
-    public record ParticipantView(String name, String side, int currentHp, int armorClass, boolean outOfCombat) {
+    public record ParticipantView(String name, String side, int currentHp, int armorClass, boolean outOfCombat,
+                                  boolean enraged) {
         static ParticipantView of(Fighter fighter, String side) {
             return new ParticipantView(fighter.name(), side, fighter.currentHealth(),
-                    fighter.armorClass(), fighter.isOutOfCombat());
+                    fighter.armorClass(), fighter.isOutOfCombat(),
+                    fighter instanceof Enrageable enrageable && enrageable.isEnraged());
         }
     }
 
@@ -154,9 +157,11 @@ public final class Responses {
         }
     }
 
-    public record CreatureTurnView(String creature, String target, AttackView attack) {
+    /** Tour d'une créature : une attaque, ou l'enragement d'alliés (enragedAllies non vide). */
+    public record CreatureTurnView(String creature, String target, AttackView attack, List<String> enragedAllies) {
         public static CreatureTurnView of(CreatureTurn turn) {
-            return new CreatureTurnView(turn.creatureName(), turn.targetName(), AttackView.of(turn.attack()));
+            return new CreatureTurnView(turn.creatureName(), turn.targetName(),
+                    turn.attack() == null ? null : AttackView.of(turn.attack()), turn.enragedAllies());
         }
     }
 

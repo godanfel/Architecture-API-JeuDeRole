@@ -79,6 +79,12 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/attack -H "Content-Type: a
 curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type: application/json" -d '{"hero":"Thorin"}'
 ```
 
+## User Story 3 : Gobelin rouge (issue #24)
+
+- Nouvelle rencontre **« Horde enragée »** : 2 Gobelins et 1 Gobelin rouge.
+- À son tour, le Gobelin rouge **enrage** ses alliés actifs qui ne le sont pas encore (+2 aux jets d'attaque pendant 3 de leurs tours) au lieu d'attaquer ; sinon il attaque le héros qui a le moins de PV.
+- Dans `GET /games/{gameId}/combat`, chaque participant indique `"enraged": true|false`. Dans la réponse de fin de tour, un tour d'enragement donne `"enragedAllies": [...]` et `"attack": null`.
+
 ## Pas encore disponible
 
 Obtention d'objets (récompenses) et effets Empoisonné et Étourdi (aucune règle de l'énoncé ne les applique encore).

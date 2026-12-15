@@ -4,15 +4,18 @@ import model.Combat.Ability;
 import model.Combat.CreatureAttack;
 import model.Combat.CreatureBehavior;
 import model.Combat.CreatureWithExperience;
+import model.Combat.Enrageable;
 import model.Dice.DiceRoller;
 import model.Combat.Fighter;
 
 /** Une créature en jeu : une instance créée à partir d'une {@link CreatureDefinition}. */
-public final class Creature implements Fighter, CreatureWithExperience, CreatureAttack {
+public final class Creature implements Enrageable, CreatureWithExperience, CreatureAttack {
 
     private final CreatureDefinition definition;
     private final String displayName;
     private int currentHealth;
+    /** Tours restants d'enragement ; 0 quand la créature n'est pas enragée (Story 3). */
+    private int rageTurnsLeft;
 
     Creature(CreatureDefinition definition, String displayName) {
         this.definition = definition;
@@ -44,9 +47,36 @@ public final class Creature implements Fighter, CreatureWithExperience, Creature
         return definition.initiativeBonus();
     }
 
+    /** Bonus d'attaque de la définition, + 2 tant que la créature est enragée (Story 3). */
     @Override
     public int attackBonus() {
-        return definition.attackBonus();
+        return definition.attackBonus() + (isEnraged() ? RAGE_ATTACK_BONUS : 0);
+    }
+
+    @Override
+    public boolean isEnraged() {
+        return rageTurnsLeft > 0;
+    }
+
+    /** Ne se cumule pas : une créature déjà enragée n'est pas affectée de nouveau. */
+    @Override
+    public void enrage() {
+        if (!isEnraged()) {
+            rageTurnsLeft = RAGE_DURATION_IN_TURNS;
+        }
+    }
+
+    @Override
+    public void calmDown() {
+        rageTurnsLeft = 0;
+    }
+
+    /** Chaque tour joué par la créature compte pour la durée de l'enragement. */
+    @Override
+    public void endTurn() {
+        if (rageTurnsLeft > 0) {
+            rageTurnsLeft--;
+        }
     }
 
     public DamageRoll damage() {

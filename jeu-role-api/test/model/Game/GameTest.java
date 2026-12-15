@@ -58,7 +58,7 @@ class GameTest {
         assertThat(combat.result()).isEqualTo(CombatResult.HEROES_VICTORY);
         assertThat(game.hasActiveCombat()).isFalse();
         assertThat(hero.getXp().value()).isEqualTo(300);
-        assertThat(game.availableEncounters()).hasSize(2);
+        assertThat(game.availableEncounters()).hasSize(3);
         assertThrows(EncounterAlreadyWonException.class,
                 () -> game.startEncounter(TROLL, new FixedDiceRoller(10)));
     }

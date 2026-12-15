@@ -27,6 +27,28 @@ public enum CreatureBehavior {
         }
     },
 
+    /**
+     * Gobelin rouge (Story 3) : enrage ses alliés actifs qui ne le sont pas encore ;
+     * s'il n'y en a aucun, attaque comme le Gobelin le héros actif qui a le moins de PV.
+     */
+    ENRAGE_ALLIES {
+        @Override
+        public Fighter chooseTarget(List<Fighter> heroes, DiceRoller dice) {
+            return WEAKEST_TARGET.chooseTarget(heroes, dice);
+        }
+
+        @Override
+        public List<Enrageable> alliesToEnrage(Fighter self, List<Fighter> creatures) {
+            return creatures.stream()
+                    .filter(creature -> creature != self)
+                    .filter(creature -> !creature.isOutOfCombat())
+                    .filter(creature -> creature instanceof Enrageable)
+                    .map(Enrageable.class::cast)
+                    .filter(creature -> !creature.isEnraged())
+                    .toList();
+        }
+    },
+
     RANDOM_TARGET {
         @Override
         public Fighter chooseTarget(List<Fighter> heroes, DiceRoller dice) {
@@ -43,6 +65,14 @@ public enum CreatureBehavior {
             return availableHeroes.get(index);
         }
     };
+
+    /**
+     * Alliés que la créature enrage à son tour au lieu d'attaquer (§14). Vide pour les
+     * comportements qui attaquent toujours.
+     */
+    public List<Enrageable> alliesToEnrage(Fighter self, List<Fighter> creatures) {
+        return List.of();
+    }
 
     /** Choisit une cible avec de vrais dés aléatoires. */
     public final Fighter chooseTarget(List<Fighter> heroes) {

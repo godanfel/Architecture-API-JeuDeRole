@@ -51,7 +51,7 @@ class LobbyServiceTest {
         assertThat(game.party().stream().map(hero -> hero.getName().value()).toList())
                 .containsExactly("Thorin", "Eldrin").inOrder();
         assertThat(gameService.getGame(game.id())).isSameInstanceAs(game);
-        assertThat(gameService.availableEncounters(game.id())).hasSize(3);
+        assertThat(gameService.availableEncounters(game.id())).hasSize(4);
     }
 
     @Test

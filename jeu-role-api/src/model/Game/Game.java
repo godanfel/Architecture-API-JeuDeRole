@@ -12,6 +12,7 @@ import model.Combat.AttackResult;
 import model.Combat.AttackService;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
+import model.Combat.Enrageable;
 import model.Combat.Fighter;
 import model.Combat.Spell;
 import model.Combat.SpellResult;
@@ -154,6 +155,13 @@ public final class Game {
         return result;
     }
 
+    private static String joinWithAnd(List<String> names) {
+        if (names.size() == 1) {
+            return names.get(0);
+        }
+        return String.join(", ", names.subList(0, names.size() - 1)) + " et " + names.get(names.size() - 1);
+    }
+
     private static String singleTarget(List<String> names, Spell spell) {
         if (names.size() != 1) {
             throw new NoValidTargetException("Ce sort vise exactement une cible : " + spell + ".");
@@ -248,9 +256,20 @@ public final class Game {
         AttackService attacks = new AttackService(dice);
 
         while (hasActiveCombat() && currentCombat.currentParticipant() instanceof Creature creature) {
+            List<Enrageable> allies = creature.behavior().alliesToEnrage(creature, currentCombat.creatures());
+            if (!allies.isEmpty()) {
+                // Story 3 : le Gobelin rouge enrage ses alliés au lieu d'attaquer.
+                allies.forEach(Enrageable::enrage);
+                List<String> names = allies.stream().map(Fighter::name).toList();
+                turns.add(CreatureTurn.enrage(creature.name(), names));
+                eventLog.add(creature.name() + " enrage " + joinWithAnd(names) + ".");
+                nextParticipant();
+                continue;
+            }
+
             Fighter target = creature.behavior().chooseTarget(currentCombat.heroes(), dice);
             AttackResult result = attacks.attackAsCreature(creature, target);
-            turns.add(new CreatureTurn(creature.name(), target.name(), result));
+            turns.add(CreatureTurn.attack(creature.name(), target.name(), result));
             eventLog.add(creature.name() + " attaque " + target.name() + ".");
             logAttackOutcome(creature.name(), target, result);
 
@@ -315,6 +334,13 @@ public final class Game {
     public void resolveCombatIfOver() {
         Combat combat = activeCombat();
         combat.checkEndOfCombat();
+        if (combat.result() != CombatResult.IN_PROGRESS) {
+            // Les effets de combat des créatures disparaissent à la fin du combat (Story 3).
+            combat.creatures().stream()
+                    .filter(creature -> creature instanceof Enrageable)
+                    .map(Enrageable.class::cast)
+                    .forEach(Enrageable::calmDown);
+        }
 
         if (combat.result() == CombatResult.HEROES_VICTORY) {
             encounters.markWon(currentEncounterName);
