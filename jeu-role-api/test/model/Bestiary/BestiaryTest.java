@@ -54,8 +54,9 @@ class BestiaryTest {
     }
 
     @Test
-    void findAll_returnsTheThreeCreatures() {
-        assertThat(bestiary.findAll()).hasSize(3);
+    void findAll_returnsTheCreaturesOfTheRulesAndOfStory3() {
+        // Gobelin, Orc et Troll (§9), plus le Gobelin rouge (Story 3).
+        assertThat(bestiary.findAll()).hasSize(4);
     }
 
     @Test

@@ -10,13 +10,16 @@ import api.dto.Responses.EventLogView;
 import api.dto.Responses.GameView;
 import api.dto.Responses.HeroView;
 import api.dto.Responses.PotionView;
+import api.dto.Responses.SpellView;
 import application.GameService;
 import java.util.List;
 import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.Spell;
+import model.Combat.SpellResult;
 import model.Exceptions.ActiveCombatException;
 import model.Game.Game;
+import model.Inventory.WeaponCategory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -51,6 +54,12 @@ public class GameController {
         return EventLogView.of(games.getGame(gameId));
     }
 
+    /** Le groupe se repose entre deux combats (§15). */
+    @PostMapping("/rest")
+    public GameView rest(@PathVariable("gameId") String gameId) {
+        return GameView.of(games.rest(gameId));
+    }
+
     @GetMapping("/encounters")
     public List<EncounterView> availableEncounters(@PathVariable("gameId") String gameId) {
         return games.availableEncounters(gameId).stream().map(EncounterView::of).toList();
@@ -80,11 +89,11 @@ public class GameController {
 
     @PostMapping("/combat/spell")
     public ActionView castSpell(@PathVariable("gameId") String gameId, @RequestBody Requests.CastSpell request) {
-        int damage = games.castDamageSpell(gameId,
+        SpellResult result = games.castSpell(gameId,
                 RequestValues.required(request.hero(), "hero"),
                 RequestValues.enumValue(Spell.class, request.spell(), "spell"),
                 request.targets());
-        return action(gameId, null, damage, List.of());
+        return action(gameId, null, SpellView.of(result), List.of());
     }
 
     /**
@@ -105,6 +114,16 @@ public class GameController {
         return new PotionView(healed, duringCombat, hero);
     }
 
+    /** Changer d'arme en combat : action principale du héros, à son tour (§7, §10). */
+    @PostMapping("/combat/weapon")
+    public ActionView changeWeapon(@PathVariable("gameId") String gameId,
+                                   @RequestBody Requests.ChangeWeapon request) {
+        games.changeWeapon(gameId,
+                RequestValues.required(request.hero(), "hero"),
+                RequestValues.enumValue(WeaponCategory.class, request.weapon(), "weapon"));
+        return action(gameId, null, null, List.of());
+    }
+
     @PostMapping("/combat/defend")
     public ActionView defend(@PathVariable("gameId") String gameId, @RequestBody Requests.HeroAction request) {
         games.defend(gameId, RequestValues.required(request.hero(), "hero"));
@@ -118,10 +137,10 @@ public class GameController {
         return action(gameId, null, null, turns);
     }
 
-    private ActionView action(String gameId, AttackView attack, Integer spellDamage,
+    private ActionView action(String gameId, AttackView attack, SpellView spell,
                               List<CreatureTurnView> creatureTurns) {
         Game game = games.getGame(gameId);
-        return new ActionView(attack, spellDamage, creatureTurns, combatView(gameId), game.status().name());
+        return new ActionView(attack, spell, creatureTurns, combatView(gameId), game.status().name());
     }
 
     private CombatView combatView(String gameId) {

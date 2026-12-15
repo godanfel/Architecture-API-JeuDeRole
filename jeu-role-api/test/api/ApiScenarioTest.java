@@ -42,7 +42,7 @@ class ApiScenarioTest {
     private final InMemoryGameRepository gameRepository = new InMemoryGameRepository();
 
     private final PlayerController players =
-            new PlayerController(new PlayerService(playerRepository, heroService));
+            new PlayerController(new PlayerService(playerRepository, heroService, gameRepository));
     private final LobbyController lobbies = new LobbyController(new LobbyService(
             new InMemoryLobbyRepository(), playerRepository, heroService, gameRepository,
             () -> new EncounterBoard(new InMemoryEncounterCatalog(), new InMemoryBestiary())));
@@ -61,7 +61,7 @@ class ApiScenarioTest {
         lobbies.selectHero(lobby.id(), adam.id(), new Requests.SelectHero("Thorin"));
         GameView game = lobbies.startGame(lobby.id());
         assertThat(game.status()).isEqualTo("IN_PROGRESS");
-        assertThat(game.availableEncounters()).hasSize(3);
+        assertThat(game.availableEncounters()).hasSize(4);
 
         CombatView combat = games.startEncounter(game.id(),
                 new Requests.StartEncounter(InMemoryEncounterCatalog.PATROUILLE_GOBELINE));

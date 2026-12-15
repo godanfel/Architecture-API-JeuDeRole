@@ -1,5 +1,6 @@
 package model.Hero;
 
+import model.Combat.Spell;
 import model.Inventory.ArmourCategory;
 import model.Inventory.WeaponCategory;
 
@@ -25,6 +26,11 @@ public interface HeroClass {
     }
 
     WeaponCategory startingWeapon();
+
+    /** Sorts que la classe peut lancer (§12) ; aucun par défaut. */
+    default Set<Spell> getSpells() {
+        return Set.of();
+    }
 
     ArmourCategory startingArmour();
 }

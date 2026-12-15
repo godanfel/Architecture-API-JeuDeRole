@@ -126,7 +126,8 @@ class GameEventLogTest {
 
         game.resolveCombatIfOver();
 
-        assertThat(lastEntry()).isEqualTo("Les héros remportent la rencontre.");
+        // La victoire est suivie des montées de niveau éventuelles (ici, 300 XP : niveau 2).
+        assertThat(game.eventLog()).contains("Les héros remportent la rencontre.");
     }
 
     @Test

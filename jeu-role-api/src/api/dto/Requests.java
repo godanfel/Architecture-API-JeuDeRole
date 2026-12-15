@@ -38,11 +38,26 @@ public final class Requests {
     public record Attack(String hero, String target) {
     }
 
-    /** @param spell MAGIC_MISSILE ou FIREBALL */
+    /**
+     * @param spell   MAGIC_MISSILE, FIREBALL, HEAL ou BLESSING
+     * @param targets une cible pour MAGIC_MISSILE (une créature) et HEAL (un héros) ;
+     *                ignoré pour FIREBALL et BLESSING, qui visent tout un camp
+     */
     public record CastSpell(String hero, String spell, List<String> targets) {
     }
 
     public record HeroAction(String hero) {
+    }
+
+    /** @param weapon EPEE_LONGUE, HACHE, MASSE, DAGUE, ARC ou BATON */
+    public record EquipWeapon(String weapon) {
+    }
+
+    public record ChangeWeapon(String hero, String weapon) {
+    }
+
+    /** @param armour SANS_ARMURE, ARMURE_DE_CUIR ou ARMURE_DE_MAILLES */
+    public record EquipArmour(String armour) {
     }
 
     private Requests() {

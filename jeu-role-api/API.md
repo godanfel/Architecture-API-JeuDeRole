@@ -19,6 +19,9 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | POST | `/players/{playerId}/heroes` | `{"name", "species", "heroClass", "characteristics"}` | Crée un héros pour ce joueur |
 | GET | `/players/{playerId}/heroes` | | Héros du joueur |
 | GET | `/players/{playerId}/heroes/{heroName}` | | Un héros du joueur |
+| GET | `/players/{playerId}/heroes/{heroName}/inventory` | | Inventaire : arme et armure portées, objets possédés |
+| PUT | `/players/{playerId}/heroes/{heroName}/weapon` | `{"weapon": "HACHE"}` | Change d'arme hors combat |
+| PUT | `/players/{playerId}/heroes/{heroName}/armour` | `{"armour": "ARMURE_DE_CUIR"}` | Change d'armure hors combat |
 | GET | `/lobbies` | | Liste des lobbys |
 | POST | `/lobbies` | `{"playerId", "name"}` | Crée un lobby, le créateur y entre |
 | GET | `/lobbies/{lobbyId}` | | Consulte un lobby |
@@ -27,13 +30,15 @@ Les données sont conservées en mémoire tant que le serveur tourne (§17). L'A
 | PUT | `/lobbies/{lobbyId}/players/{playerId}/hero` | `{"heroName"}` | Choisit un de ses héros |
 | POST | `/lobbies/{lobbyId}/game` | | Lance la partie |
 | GET | `/games/{gameId}` | | État de la partie et du groupe |
+| POST | `/games/{gameId}/rest` | | Le groupe se repose : PV et magie restaurés (hors combat) |
 | GET | `/games/{gameId}/encounters` | | Rencontres disponibles |
 | GET | `/games/{gameId}/log` | | Journal des événements de la partie (lecture seule) |
 | POST | `/games/{gameId}/combat` | `{"encounter": "Patrouille gobeline"}` | Commence une rencontre |
 | GET | `/games/{gameId}/combat` | | Combat en cours ou dernier combat |
 | POST | `/games/{gameId}/combat/attack` | `{"hero", "target"}` | Le héros attaque une créature |
-| POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de dégâts (`MAGIC_MISSILE`, `FIREBALL`) |
+| POST | `/games/{gameId}/combat/spell` | `{"hero", "spell", "targets": [...]}` | Sort de sa classe : `MAGIC_MISSILE` (1 créature), `FIREBALL` (toutes les créatures, sans `targets`), `HEAL` (1 héros, même à 0 PV), `BLESSING` (tous les héros, sans `targets`) |
 | POST | `/games/{gameId}/heroes/{heroName}/potion` | | Le héros boit une potion (en combat : son action principale, à son tour) |
+| POST | `/games/{gameId}/combat/weapon` | `{"hero", "weapon"}` | Change d'arme en combat (action principale) |
 | POST | `/games/{gameId}/combat/defend` | `{"hero"}` | Le héros se défend (+2 CA) |
 | POST | `/games/{gameId}/combat/end-turn` | `{"hero"}` | Fin du tour ; les créatures jouent ensuite |
 
@@ -74,6 +79,12 @@ curl -s -X POST localhost:8080/games/<GAME_ID>/combat/attack -H "Content-Type: a
 curl -s -X POST localhost:8080/games/<GAME_ID>/combat/end-turn -H "Content-Type: application/json" -d '{"hero":"Thorin"}'
 ```
 
+## User Story 3 : Gobelin rouge (issue #24)
+
+- Nouvelle rencontre **« Horde enragée »** : 2 Gobelins et 1 Gobelin rouge.
+- À son tour, le Gobelin rouge **enrage** ses alliés actifs qui ne le sont pas encore (+2 aux jets d'attaque pendant 3 de leurs tours) au lieu d'attaquer ; sinon il attaque le héros qui a le moins de PV.
+- Dans `GET /games/{gameId}/combat`, chaque participant indique `"enraged": true|false`. Dans la réponse de fin de tour, un tour d'enragement donne `"enragedAllies": [...]` et `"attack": null`.
+
 ## Pas encore disponible
 
-Changement d'arme en combat, obtention de potions (récompenses), sorts Soin et Bénédiction, effets temporaires, montée de niveau, récompenses et repos.
+Obtention d'objets (récompenses) et effets Empoisonné et Étourdi (aucune règle de l'énoncé ne les applique encore).

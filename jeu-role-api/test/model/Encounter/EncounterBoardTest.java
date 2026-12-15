@@ -16,8 +16,9 @@ class EncounterBoardTest {
             new EncounterBoard(new InMemoryEncounterCatalog(), new InMemoryBestiary());
 
     @Test
-    void availableEncounters_atStart_returnsTheThreeEncounters() {
-        assertThat(board.availableEncounters()).hasSize(3);
+    void availableEncounters_atStart_returnsEveryEncounter() {
+        // Les trois rencontres du §8, plus la Horde enragée (Story 3).
+        assertThat(board.availableEncounters()).hasSize(4);
     }
 
     @Test
@@ -57,7 +58,7 @@ class EncounterBoardTest {
     void markWon_removesEncounterFromAvailable() {
         board.markWon(InMemoryEncounterCatalog.ANTRE_DU_TROLL);
 
-        assertThat(board.availableEncounters()).hasSize(2);
+        assertThat(board.availableEncounters()).hasSize(3);
         assertThat(board.isWon(InMemoryEncounterCatalog.ANTRE_DU_TROLL)).isTrue();
     }
 

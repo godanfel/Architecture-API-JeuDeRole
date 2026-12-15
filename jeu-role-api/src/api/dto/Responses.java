@@ -4,7 +4,9 @@ import java.util.List;
 import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
+import model.Combat.Enrageable;
 import model.Combat.Fighter;
+import model.Combat.SpellResult;
 import model.Encounter.EncounterDefinition;
 import model.Game.CreatureTurn;
 import model.Game.Game;
@@ -62,6 +64,19 @@ public final class Responses {
         }
     }
 
+    /** Inventaire d'un héros (§7, §18) : ce qu'il porte et ce qu'il possède. */
+    public record InventoryView(String equippedWeapon, String equippedArmour, int capacity,
+                                List<String> items) {
+        public static InventoryView of(Hero hero) {
+            return new InventoryView(
+                    hero.getEquippedWeapon().name(),
+                    hero.getEquippedArmour().name(),
+                    10,
+                    hero.getInventory().getItemList().stream().map(Responses::itemName).toList()
+            );
+        }
+    }
+
     public record LobbyMemberView(String playerId, String heroName) {
     }
 
@@ -105,10 +120,12 @@ public final class Responses {
         }
     }
 
-    public record ParticipantView(String name, String side, int currentHp, int armorClass, boolean outOfCombat) {
+    public record ParticipantView(String name, String side, int currentHp, int armorClass, boolean outOfCombat,
+                                  boolean enraged) {
         static ParticipantView of(Fighter fighter, String side) {
             return new ParticipantView(fighter.name(), side, fighter.currentHealth(),
-                    fighter.armorClass(), fighter.isOutOfCombat());
+                    fighter.armorClass(), fighter.isOutOfCombat(),
+                    fighter instanceof Enrageable enrageable && enrageable.isEnraged());
         }
     }
 
@@ -140,14 +157,22 @@ public final class Responses {
         }
     }
 
-    public record CreatureTurnView(String creature, String target, AttackView attack) {
+    /** Tour d'une créature : une attaque, ou l'enragement d'alliés (enragedAllies non vide). */
+    public record CreatureTurnView(String creature, String target, AttackView attack, List<String> enragedAllies) {
         public static CreatureTurnView of(CreatureTurn turn) {
-            return new CreatureTurnView(turn.creatureName(), turn.targetName(), AttackView.of(turn.attack()));
+            return new CreatureTurnView(turn.creatureName(), turn.targetName(),
+                    turn.attack() == null ? null : AttackView.of(turn.attack()), turn.enragedAllies());
+        }
+    }
+
+    public record SpellView(String spell, int damage, int healed, List<String> targets) {
+        public static SpellView of(SpellResult result) {
+            return new SpellView(result.spell().name(), result.damage(), result.healed(), result.targets());
         }
     }
 
     /** Réponse d'une action de combat : son résultat, ce qu'ont fait les créatures, et l'état du combat. */
-    public record ActionView(AttackView attack, Integer spellDamage, List<CreatureTurnView> creatureTurns,
+    public record ActionView(AttackView attack, SpellView spell, List<CreatureTurnView> creatureTurns,
                              CombatView combat, String gameStatus) {
     }
 

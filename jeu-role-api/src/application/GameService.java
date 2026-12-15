@@ -4,10 +4,12 @@ import java.util.List;
 import model.Combat.AttackResult;
 import model.Combat.Combat;
 import model.Combat.Spell;
+import model.Combat.SpellResult;
 import model.Dice.DiceRoller;
 import model.Encounter.EncounterDefinition;
 import model.Game.CreatureTurn;
 import model.Game.Game;
+import model.Inventory.WeaponCategory;
 import model.Game.GameRepository;
 
 /** Cas d'utilisation d'une partie : consulter, commencer une rencontre et agir en combat (§8, §10, §18). */
@@ -47,11 +49,11 @@ public final class GameService {
         return result;
     }
 
-    public int castDamageSpell(String gameId, String heroName, Spell spell, List<String> targetNames) {
+    public SpellResult castSpell(String gameId, String heroName, Spell spell, List<String> targetNames) {
         Game game = games.get(gameId);
-        int damage = game.castDamageSpell(heroName, spell, targetNames, dice);
+        SpellResult result = game.castSpell(heroName, spell, targetNames, dice);
         games.save(game);
-        return damage;
+        return result;
     }
 
     public int usePotion(String gameId, String heroName) {
@@ -59,6 +61,20 @@ public final class GameService {
         int healed = game.usePotion(heroName, dice);
         games.save(game);
         return healed;
+    }
+
+    public void changeWeapon(String gameId, String heroName, WeaponCategory weapon) {
+        Game game = games.get(gameId);
+        game.changeWeapon(heroName, weapon);
+        games.save(game);
+    }
+
+
+    public Game rest(String gameId) {
+        Game game = games.get(gameId);
+        game.rest();
+        games.save(game);
+        return game;
     }
 
     public void defend(String gameId, String heroName) {

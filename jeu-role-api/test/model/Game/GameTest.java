@@ -58,7 +58,7 @@ class GameTest {
         assertThat(combat.result()).isEqualTo(CombatResult.HEROES_VICTORY);
         assertThat(game.hasActiveCombat()).isFalse();
         assertThat(hero.getXp().value()).isEqualTo(300);
-        assertThat(game.availableEncounters()).hasSize(2);
+        assertThat(game.availableEncounters()).hasSize(3);
         assertThrows(EncounterAlreadyWonException.class,
                 () -> game.startEncounter(TROLL, new FixedDiceRoller(10)));
     }
@@ -90,5 +90,48 @@ class GameTest {
         for (Fighter fighter : fighters) {
             fighter.takeDamage(fighter.currentHealth());
         }
+    }
+
+    @Test
+    void victory_withEnoughExperience_levelsUpAndIsLogged() {
+        Combat combat = game.startEncounter(TROLL, new FixedDiceRoller(10));
+        defeatAll(combat.creatures());
+
+        game.resolveCombatIfOver();
+
+        assertThat(hero.getLevel().value()).isEqualTo(2);
+        List<String> log = game.eventLog();
+        assertThat(log.subList(log.size() - 2, log.size())).containsExactly(
+                "Les héros remportent la rencontre.",
+                "Aldric atteint le niveau 2 (18 PV maximum).").inOrder();
+    }
+
+    @Test
+    void rest_duringACombat_isRefused() {
+        game.startEncounter(TROLL, new FixedDiceRoller(10));
+
+        assertThrows(ActiveCombatException.class, game::rest);
+    }
+
+    @Test
+    void rest_betweenCombats_healsTheWholeParty() {
+        Combat combat = game.startEncounter(TROLL, new FixedDiceRoller(10));
+        hero.takeDamage(7);
+        defeatAll(combat.creatures());
+        game.resolveCombatIfOver();
+
+        game.rest();
+
+        assertThat(hero.getCurrentHP()).isEqualTo(hero.getMaxHP());
+        assertThat(game.eventLog()).contains("Le groupe se repose : PV et magie restaurés.");
+    }
+
+    @Test
+    void rest_afterTheGameIsOver_isRefused() {
+        Combat combat = game.startEncounter(TROLL, new FixedDiceRoller(10));
+        defeatAll(combat.heroes());
+        game.resolveCombatIfOver();
+
+        assertThrows(GameOverException.class, game::rest);
     }
 }

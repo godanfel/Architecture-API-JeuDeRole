@@ -1,6 +1,8 @@
 package model.Game;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,8 +12,10 @@ import model.Combat.AttackResult;
 import model.Combat.AttackService;
 import model.Combat.Combat;
 import model.Combat.CombatResult;
+import model.Combat.Enrageable;
 import model.Combat.Fighter;
 import model.Combat.Spell;
+import model.Combat.SpellResult;
 import model.Combat.SpellService;
 import model.Dice.DiceRoller;
 import model.Encounter.EncounterBoard;
@@ -23,6 +27,7 @@ import model.Exceptions.HeroNotFoundException;
 import model.Exceptions.NoValidTargetException;
 import model.Exceptions.TurnActionInvalidException;
 import model.Hero.Hero;
+import model.Inventory.WeaponCategory;
 import model.Progression.ExperienceDistributor;
 
 /**
@@ -104,21 +109,89 @@ public final class Game {
         return result;
     }
 
-    /** Le héros actif lance un sort de dégâts sur une ou plusieurs créatures ; renvoie les dégâts totaux. */
-    public int castDamageSpell(String heroName, Spell spell, List<String> targetNames, DiceRoller dice) {
+    /**
+     * Le héros actif lance un sort (§12). Les cibles dépendent du sort :
+     * Projectile magique = un ennemi ; Boule de feu = toutes les créatures encore debout ;
+     * Soin = un héros du combat, même à 0 PV ; Bénédiction = tous les héros encore debout.
+     *
+     * @param targetNames les cibles choisies, pour Projectile magique et Soin seulement
+     */
+    public SpellResult castSpell(String heroName, Spell spell, List<String> targetNames, DiceRoller dice) {
         Hero hero = heroWithMainAction(heroName);
-        if (targetNames == null || targetNames.isEmpty()) {
-            throw new NoValidTargetException("Le sort doit avoir au moins une cible.");
-        }
-        List<Fighter> targets = targetNames.stream().map(this::activeCreature).toList();
+        SpellService spells = new SpellService(dice);
+        List<String> names = targetNames == null ? List.of() : targetNames;
 
-        int damage = new SpellService(dice).castDamageSpell(spell, hero, targets);
+        SpellResult result = switch (spell) {
+            case MAGIC_MISSILE -> {
+                Fighter target = activeCreature(singleTarget(names, spell));
+                int damage = spells.castDamageSpell(spell, hero, List.of(target));
+                yield new SpellResult(spell, damage, 0, List.of(target.name()));
+            }
+            case FIREBALL -> {
+                List<Fighter> targets = currentCombat.creatures().stream()
+                        .filter(creature -> !creature.isOutOfCombat())
+                        .toList();
+                int damage = spells.castDamageSpell(spell, hero, targets);
+                yield new SpellResult(spell, damage, 0, targets.stream().map(Fighter::name).toList());
+            }
+            case HEAL -> {
+                Hero target = combatHero(singleTarget(names, spell));
+                int healed = spells.castHeal(hero, target);
+                yield new SpellResult(spell, 0, healed, List.of(target.name()));
+            }
+            case BLESSING -> {
+                List<Hero> allies = currentCombat.heroes().stream()
+                        .map(Hero.class::cast)
+                        .filter(ally -> !ally.isOutOfCombat())
+                        .toList();
+                spells.castBlessing(hero, allies);
+                yield new SpellResult(spell, 0, 0, allies.stream().map(Hero::name).toList());
+            }
+        };
+
         mainActionUsed = true;
-        eventLog.add(hero.name() + " lance " + spellLabel(spell) + " (" + damage + " dégâts au total).");
-        targets.stream().filter(Fighter::isOutOfCombat)
-                .forEach(target -> eventLog.add(target.name() + " est hors combat."));
+        logSpell(hero, result);
         resolveCombatIfOver();
-        return damage;
+        return result;
+    }
+
+    private static String joinWithAnd(List<String> names) {
+        if (names.size() == 1) {
+            return names.get(0);
+        }
+        return String.join(", ", names.subList(0, names.size() - 1)) + " et " + names.get(names.size() - 1);
+    }
+
+    private static String singleTarget(List<String> names, Spell spell) {
+        if (names.size() != 1) {
+            throw new NoValidTargetException("Ce sort vise exactement une cible : " + spell + ".");
+        }
+        return names.get(0);
+    }
+
+    /** Un héros du combat en cours, même hors combat (à 0 PV) : le Soin peut le viser. */
+    private Hero combatHero(String heroName) {
+        return currentCombat.heroes().stream()
+                .map(Hero.class::cast)
+                .filter(hero -> hero.name().equalsIgnoreCase(heroName))
+                .findFirst()
+                .orElseThrow(() -> new NoValidTargetException("Cible invalide : " + heroName));
+    }
+
+    private void logSpell(Hero caster, SpellResult result) {
+        String targets = String.join(", ", result.targets());
+        switch (result.spell()) {
+            case MAGIC_MISSILE, FIREBALL -> {
+                eventLog.add(caster.name() + " lance " + spellLabel(result.spell()) + " sur " + targets
+                        + " (" + result.damage() + " dégâts au total).");
+                currentCombat.creatures().stream()
+                        .filter(creature -> result.targets().contains(creature.name()) && creature.isOutOfCombat())
+                        .forEach(creature -> eventLog.add(creature.name() + " est hors combat."));
+            }
+            case HEAL -> eventLog.add(caster.name() + " lance Soin sur " + targets
+                    + ", qui récupère " + result.healed() + " PV.");
+            case BLESSING -> eventLog.add(caster.name() + " lance Bénédiction : +1 CA pour " + targets + ".");
+        }
     }
 
     /**
@@ -138,6 +211,23 @@ public final class Game {
         }
         eventLog.add(hero.name() + " boit une potion de soin et récupère " + healed + " PV.");
         return healed;
+    }
+
+    /**
+     * En combat, le héros actif équipe une autre arme qu'il possède et que sa classe permet.
+     * Cela consomme son action principale (§7, §10). Hors combat, le changement est libre
+     * et passe par PlayerService.
+     */
+    public void changeWeapon(String heroName, WeaponCategory weapon) {
+        Hero hero = heroWithMainAction(heroName);
+        hero.equipWeapon(weapon);
+        mainActionUsed = true;
+        eventLog.add(hero.name() + " équipe " + label(weapon) + ".");
+    }
+
+    /** Vrai si ce héros fait partie d'un combat en cours dans cette partie. */
+    public boolean isFighting(String heroName) {
+        return hasActiveCombat() && party.stream().anyMatch(hero -> hero.name().equalsIgnoreCase(heroName));
     }
 
     /** Le héros actif se défend : +2 CA jusqu'au début de son prochain tour (§11). */
@@ -166,9 +256,20 @@ public final class Game {
         AttackService attacks = new AttackService(dice);
 
         while (hasActiveCombat() && currentCombat.currentParticipant() instanceof Creature creature) {
+            List<Enrageable> allies = creature.behavior().alliesToEnrage(creature, currentCombat.creatures());
+            if (!allies.isEmpty()) {
+                // Story 3 : le Gobelin rouge enrage ses alliés au lieu d'attaquer.
+                allies.forEach(Enrageable::enrage);
+                List<String> names = allies.stream().map(Fighter::name).toList();
+                turns.add(CreatureTurn.enrage(creature.name(), names));
+                eventLog.add(creature.name() + " enrage " + joinWithAnd(names) + ".");
+                nextParticipant();
+                continue;
+            }
+
             Fighter target = creature.behavior().chooseTarget(currentCombat.heroes(), dice);
             AttackResult result = attacks.attackAsCreature(creature, target);
-            turns.add(new CreatureTurn(creature.name(), target.name(), result));
+            turns.add(CreatureTurn.attack(creature.name(), target.name(), result));
             eventLog.add(creature.name() + " attaque " + target.name() + ".");
             logAttackOutcome(creature.name(), target, result);
 
@@ -181,10 +282,11 @@ public final class Game {
     }
 
     private void nextParticipant() {
+        currentCombat.currentParticipant().endTurn();
         currentCombat.endTurn();
         mainActionUsed = false;
         // La défense dure jusqu'au début du prochain tour du participant (§11).
-        currentCombat.currentParticipant().removeDefenseBonus();
+        currentCombat.currentParticipant().startTurn();
     }
 
     private Hero activeHero(String heroName) {
@@ -232,15 +334,41 @@ public final class Game {
     public void resolveCombatIfOver() {
         Combat combat = activeCombat();
         combat.checkEndOfCombat();
+        if (combat.result() != CombatResult.IN_PROGRESS) {
+            // Les effets de combat des créatures disparaissent à la fin du combat (Story 3).
+            combat.creatures().stream()
+                    .filter(creature -> creature instanceof Enrageable)
+                    .map(Enrageable.class::cast)
+                    .forEach(Enrageable::calmDown);
+        }
 
         if (combat.result() == CombatResult.HEROES_VICTORY) {
             encounters.markWon(currentEncounterName);
+            Map<Hero, Integer> levelsBefore = new HashMap<>();
+            party.forEach(hero -> levelsBefore.put(hero, hero.getLevel().value()));
             experienceDistributor.distribute(combat);
             eventLog.add("Les héros remportent la rencontre.");
+            party.stream()
+                    .filter(hero -> hero.getLevel().value() > levelsBefore.get(hero))
+                    .forEach(hero -> eventLog.add(hero.name() + " atteint le niveau "
+                            + hero.getLevel().value() + " (" + hero.getMaxHP() + " PV maximum)."));
         } else if (combat.result() == CombatResult.CREATURES_VICTORY) {
             status = GameStatus.OVER;
             eventLog.add("Les créatures remportent le combat. La partie est terminée.");
         }
+    }
+
+    /**
+     * Le groupe se repose (§15) : tous les héros retrouvent leurs PV et leur magie,
+     * et perdent leurs effets temporaires. Impossible pendant un combat.
+     */
+    public void rest() {
+        ensureInProgress();
+        if (hasActiveCombat()) {
+            throw new ActiveCombatException("Le groupe ne peut pas se reposer pendant un combat.");
+        }
+        party.forEach(Hero::rest);
+        eventLog.add("Le groupe se repose : PV et magie restaurés.");
     }
 
     /** Le journal des événements de la partie (§16), en lecture seule. */

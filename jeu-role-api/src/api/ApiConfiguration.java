@@ -64,8 +64,8 @@ public class ApiConfiguration {
     }
 
     @Bean
-    public PlayerService playerService(PlayerRepository players, HeroService heroes) {
-        return new PlayerService(players, heroes);
+    public PlayerService playerService(PlayerRepository players, HeroService heroes, GameRepository games) {
+        return new PlayerService(players, heroes, games);
     }
 
     @Bean
